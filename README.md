@@ -112,9 +112,11 @@ Migrations live in `server/db/migrations/` and run automatically on server start
 ### Mentor (`/api/mentor`) — `MENTOR`
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/mentor/overview` | Assigned students overview, skill-gap summary, readiness metrics |
-| `GET` | `/api/mentor/students/:studentId` | Detailed portfolio, assessments, roadmap, skill gaps (assigned only) |
+| `GET` | `/api/mentor/overview` | Assigned students overview, priority queue, cohort trends, skill-gap summary |
+| `GET` | `/api/mentor/students/:studentId` | Detailed portfolio, assessment trend, roadmap completion, skill gaps (assigned only) |
+| `GET` | `/api/mentor/feedback` | List mentor feedback history across actively assigned students |
 | `POST` | `/api/mentor/students/:studentId/feedback` | Add personalized mentor feedback (assigned only) |
+| `PATCH` | `/api/mentor/feedback/:feedbackId` | Edit feedback text, category, rating, and review status (assigned only) |
 
 ### Recruiter (`/api/recruiter`) — `RECRUITER`
 | Method | Endpoint | Description |

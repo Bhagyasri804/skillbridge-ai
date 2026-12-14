@@ -37,8 +37,16 @@ export const adminService = {
 export const mentorService = {
   getOverview: () => apiRequest('/api/mentor/overview'),
   getStudentDetail: (studentId) => apiRequest(`/api/mentor/students/${studentId}`),
+  listFeedback: (params = {}) => {
+    const qs = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
+    ).toString();
+    return apiRequest(`/api/mentor/feedback${qs ? `?${qs}` : ''}`);
+  },
   addFeedback: (studentId, payload) =>
-    apiRequest(`/api/mentor/students/${studentId}/feedback`, { method: 'POST', body: payload })
+    apiRequest(`/api/mentor/students/${studentId}/feedback`, { method: 'POST', body: payload }),
+  updateFeedback: (feedbackId, payload) =>
+    apiRequest(`/api/mentor/feedback/${feedbackId}`, { method: 'PATCH', body: payload })
 };
 
 export const recruiterService = {
