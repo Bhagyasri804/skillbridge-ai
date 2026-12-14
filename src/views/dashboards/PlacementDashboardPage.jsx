@@ -446,6 +446,11 @@ export default function PlacementDashboardPage({ showToast }) {
                   >
                     Reset Filters
                   </button>
+                  {[departmentId !== 'ALL', statusFilter !== 'ALL', search.trim() !== '', readinessRange !== 'ALL', trainingRequired !== 'ALL'].filter(Boolean).length > 0 && (
+                    <span className="ml-2 rounded-full bg-purple-500/15 px-2.5 py-1 text-xs font-semibold text-purple-300">
+                      {[departmentId !== 'ALL', statusFilter !== 'ALL', search.trim() !== '', readinessRange !== 'ALL', trainingRequired !== 'ALL'].filter(Boolean).length} active
+                    </span>
+                  )}
                 </>
               }
               columns={[
