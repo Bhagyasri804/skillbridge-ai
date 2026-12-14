@@ -7,7 +7,7 @@ import {
 } from '../utils/careerEngine.js';
 
 export const PlacementModel = {
-  getOverview(officerUser, { departmentId = 'ALL', status = 'ALL', search = '' } = {}) {
+  getOverview(officerUser, { departmentId = 'ALL', status = 'ALL', search = '', readinessRange = 'ALL', trainingRequired = 'ALL' } = {}) {
     if (!officerUser.institution_id) {
       return {
         hasInstitution: false,
@@ -271,6 +271,11 @@ export const PlacementModel = {
       if (departmentId && departmentId !== 'ALL' && st.departmentId !== departmentId) return false;
       if (status === 'TRAINING_REQUIRED' && !st.trainingRequired) return false;
       if (status !== 'ALL' && status !== 'TRAINING_REQUIRED' && st.preparationStatus !== status) return false;
+      if (readinessRange === 'LOW' && st.readinessScore >= 55) return false;
+      if (readinessRange === 'MEDIUM' && (st.readinessScore < 55 || st.readinessScore >= 75)) return false;
+      if (readinessRange === 'HIGH' && st.readinessScore < 75) return false;
+      if (trainingRequired === 'YES' && !st.trainingRequired) return false;
+      if (trainingRequired === 'NO' && st.trainingRequired) return false;
       if (searchLower) {
         const hit =
           st.name.toLowerCase().includes(searchLower) ||

@@ -38,6 +38,8 @@ export default function PlacementDashboardPage({ showToast }) {
   const [departmentId, setDepartmentId] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [readinessRange, setReadinessRange] = useState('ALL');
+  const [trainingRequired, setTrainingRequired] = useState('ALL');
 
   // Edit Placement Modal
   const [editingStudent, setEditingStudent] = useState(null);
@@ -56,7 +58,9 @@ export default function PlacementDashboardPage({ showToast }) {
       const data = await placementService.getOverview({
         departmentId,
         status: statusFilter,
-        search
+        search,
+        readinessRange,
+        trainingRequired
       });
       setOverview(data);
     } catch (err) {
@@ -64,7 +68,7 @@ export default function PlacementDashboardPage({ showToast }) {
     } finally {
       setLoading(false);
     }
-  }, [departmentId, statusFilter, search]);
+  }, [departmentId, statusFilter, search, readinessRange, trainingRequired]);
 
   useEffect(() => {
     loadOverview();
@@ -98,7 +102,9 @@ export default function PlacementDashboardPage({ showToast }) {
     const url = placementService.exportReportUrl({
       departmentId,
       status: statusFilter,
-      search
+      search,
+      readinessRange,
+      trainingRequired
     });
     window.open(url, '_blank', 'noopener,noreferrer');
     showToast('Downloading institutional placement CSV report...', 'info');
@@ -386,6 +392,25 @@ export default function PlacementDashboardPage({ showToast }) {
                         {d.name}
                       </option>
                     ))}
+                  </select>
+                  <select
+                    value={readinessRange}
+                    onChange={(e) => setReadinessRange(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                  >
+                    <option value="ALL">All Readiness Levels</option>
+                    <option value="LOW">Needs Attention (Below 55%)</option>
+                    <option value="MEDIUM">Developing (55?74%)</option>
+                    <option value="HIGH">Placement Ready (75%+)</option>
+                  </select>
+                  <select
+                    value={trainingRequired}
+                    onChange={(e) => setTrainingRequired(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                  >
+                    <option value="ALL">All Training States</option>
+                    <option value="YES">Training Required</option>
+                    <option value="NO">No Training Required</option>
                   </select>
                   <select
                     value={statusFilter}
