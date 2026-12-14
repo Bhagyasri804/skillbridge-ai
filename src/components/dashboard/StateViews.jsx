@@ -36,10 +36,12 @@ export function ErrorState({ message = 'Unable to load data.', onRetry = null })
       </div>
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
-          className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center gap-2 transition-colors cursor-pointer"
+          aria-label="Retry loading data"
+          className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 text-white border border-slate-700 flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Retry</span>
         </button>
       )}
