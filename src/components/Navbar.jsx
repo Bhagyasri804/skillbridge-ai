@@ -135,7 +135,7 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
                 }`}
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Log In</span>
+                <span>Sign In</span>
               </button>
 
               {/* Register button */}
