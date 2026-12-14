@@ -23,7 +23,7 @@ export const MentorController = {
       if (!detail) {
         return res.status(403).json({
           success: false,
-          message: 'Access denied. You can only view students assigned to you.'
+          message: 'Access denied. You can only view students actively assigned to you.'
         });
       }
 
@@ -31,6 +31,31 @@ export const MentorController = {
     } catch (error) {
       console.error('Mentor student detail error:', error);
       return res.status(500).json({ success: false, message: 'Failed to load student details.' });
+    }
+  },
+
+  listFeedback(req, res) {
+    try {
+      const { studentId = 'ALL', reviewStatus = 'ALL' } = req.query;
+      const safeStatus =
+        reviewStatus === 'ALL' || VALID_REVIEW_STATUS.has(reviewStatus) ? reviewStatus : 'ALL';
+
+      if (studentId !== 'ALL' && !MentorModel.isStudentAssigned(req.user.id, studentId)) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied. You can only view feedback for students actively assigned to you.'
+        });
+      }
+
+      const feedbackHistory = MentorModel.listFeedbackHistory(req.user.id, {
+        studentId,
+        reviewStatus: safeStatus
+      });
+
+      return res.status(200).json({ success: true, feedbackHistory });
+    } catch (error) {
+      console.error('Mentor listFeedback error:', error);
+      return res.status(500).json({ success: false, message: 'Failed to load feedback history.' });
     }
   },
 
@@ -61,7 +86,7 @@ export const MentorController = {
       if (!feedback) {
         return res.status(403).json({
           success: false,
-          message: 'Access denied. You can only provide feedback for students assigned to you.'
+          message: 'Access denied. You can only provide feedback for students actively assigned to you.'
         });
       }
 
@@ -82,6 +107,69 @@ export const MentorController = {
     } catch (error) {
       console.error('Mentor addFeedback error:', error);
       return res.status(500).json({ success: false, message: 'Failed to save mentor feedback.' });
+    }
+  },
+
+  updateFeedback(req, res) {
+    try {
+      const { feedbackId } = req.params;
+      const { category, rating, feedbackText, reviewStatus } = req.body;
+
+      if (feedbackText !== undefined && (typeof feedbackText !== 'string' || feedbackText.trim().length < 3)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Feedback message must be at least 3 characters long.'
+        });
+      }
+
+      if (category !== undefined && !VALID_CATEGORIES.has(category)) {
+        return res.status(400).json({ success: false, message: 'Invalid feedback category.' });
+      }
+
+      if (reviewStatus !== undefined && !VALID_REVIEW_STATUS.has(reviewStatus)) {
+        return res.status(400).json({ success: false, message: 'Invalid review status.' });
+      }
+
+      const result = MentorModel.updateFeedback({
+        mentorId: req.user.id,
+        feedbackId,
+        category,
+        rating,
+        feedbackText,
+        reviewStatus
+      });
+
+      if (result.notFound) {
+        return res.status(404).json({ success: false, message: 'Feedback entry not found.' });
+      }
+
+      if (result.forbidden) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied. You can only edit your own feedback for actively assigned students.'
+        });
+      }
+
+      ActivityModel.log({
+        actorId: req.user.id,
+        actorRole: req.user.role,
+        action: 'FEEDBACK_UPDATED',
+        entityType: 'mentor_feedback',
+        entityId: feedbackId,
+        details: {
+          studentId: result.feedback.student_id,
+          reviewStatus: result.feedback.review_status
+        }
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: 'Mentor feedback updated.',
+        feedback: result.feedback
+      });
+    } catch (error) {
+      console.error('Mentor updateFeedback error:', error);
+      return res.status(500).json({ success: false, message: 'Failed to update mentor feedback.' });
     }
   }
 };
