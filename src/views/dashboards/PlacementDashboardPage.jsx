@@ -249,6 +249,16 @@ export default function PlacementDashboardPage({ showToast }) {
                   hint: `${d.totalStudents} students · ${d.requiringTrainingCount} need training`
                 }))}
               />
+              <BarChartCard
+                title="Student Readiness Distribution"
+                subtitle="Students grouped by their current job-readiness score"
+                items={[
+                  { label: 'Needs Attention (0?39%)', value: overview.students.filter((s) => s.readinessScore < 40).length, hint: 'students' },
+                  { label: 'At Risk (40?54%)', value: overview.students.filter((s) => s.readinessScore >= 40 && s.readinessScore < 55).length, hint: 'students' },
+                  { label: 'Developing (55?74%)', value: overview.students.filter((s) => s.readinessScore >= 55 && s.readinessScore < 75).length, hint: 'students' },
+                  { label: 'Placement Ready (75?100%)', value: overview.students.filter((s) => s.readinessScore >= 75).length, hint: 'students' }
+                ]}
+              />
             </div>
           )}
 
