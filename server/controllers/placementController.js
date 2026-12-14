@@ -24,8 +24,8 @@ function escapeCsvCell(value) {
 export const PlacementController = {
   getOverview(req, res) {
     try {
-      const { departmentId = 'ALL', status = 'ALL', search = '' } = req.query;
-      const overview = PlacementModel.getOverview(req.user, { departmentId, status, search });
+      const { departmentId = 'ALL', status = 'ALL', search = '', readinessRange = 'ALL', trainingRequired = 'ALL' } = req.query;
+      const overview = PlacementModel.getOverview(req.user, { departmentId, status, search, readinessRange, trainingRequired });
       return res.status(200).json({ success: true, ...overview });
     } catch (error) {
       console.error('Placement overview error:', error);
@@ -118,8 +118,8 @@ export const PlacementController = {
 
   exportReport(req, res) {
     try {
-      const { departmentId = 'ALL', status = 'ALL', search = '' } = req.query;
-      const overview = PlacementModel.getOverview(req.user, { departmentId, status, search });
+      const { departmentId = 'ALL', status = 'ALL', search = '', readinessRange = 'ALL', trainingRequired = 'ALL' } = req.query;
+      const overview = PlacementModel.getOverview(req.user, { departmentId, status, search, readinessRange, trainingRequired });
 
       if (!overview.hasInstitution) {
         return res.status(400).json({
