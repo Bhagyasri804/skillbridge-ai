@@ -113,6 +113,7 @@ export default function DataTable({
                 {columns.map((col) => (
                   <th
                     key={col.key}
+                    scope="col"
                     aria-sort={
                       sortKey === col.key
                         ? sortDir === 'asc' ? 'ascending' : 'descending'
