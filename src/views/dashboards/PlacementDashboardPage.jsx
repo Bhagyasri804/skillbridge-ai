@@ -376,6 +376,13 @@ export default function PlacementDashboardPage({ showToast }) {
           )}
 
           {(activeTab === 'students' || activeTab === 'overview') && (
+            <>
+            <div className="mb-3 flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+              <span className="text-xs text-slate-400">Filtered student results</span>
+              <span className="text-sm font-bold text-purple-300">
+                {overview.students.length} students
+              </span>
+            </div>
             <DataTable
               data={overview.students}
               searchPlaceholder="Search institution students..."
@@ -510,6 +517,7 @@ export default function PlacementDashboardPage({ showToast }) {
                 }
               ]}
             />
+            </>
           )}
         </>
       )}
