@@ -83,7 +83,7 @@ export default function DataTable({
                   type="button"
                   onClick={() => setSearchValue('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded-sm"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
