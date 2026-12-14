@@ -17,8 +17,12 @@ export function LoadingState({ message = 'Loading live workspace data...' }) {
 
 export function ErrorState({ message = 'Unable to load data.', onRetry = null }) {
   return (
-    <div className="p-10 rounded-3xl bg-red-950/20 border border-red-500/30 flex flex-col items-center justify-center text-center space-y-4">
-      <div className="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
+    <div
+      role="alert"
+      aria-live="assertive"
+      className="p-10 rounded-3xl bg-red-950/20 border border-red-500/30 flex flex-col items-center justify-center text-center space-y-4"
+    >
+      <div className="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400" aria-hidden="true">
         <AlertTriangle className="w-6 h-6" />
       </div>
       <div className="space-y-1 max-w-md">
