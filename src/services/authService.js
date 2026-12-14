@@ -38,14 +38,19 @@ export const authService = {
   /**
    * Login user and establish HTTP-only session cookie
    */
-  async login({ email, password }) {
+  async login({ email, password, role }) {
+    const payload = { email, password };
+    if (role) {
+      payload.role = role;
+    }
+
     const response = await fetch(`${API_BASE}/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       credentials: 'include',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json();
