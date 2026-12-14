@@ -70,7 +70,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/30 text-purple-300 text-xs font-semibold shadow-inner">
             <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-spin" style={{ animationDuration: '6s' }} />
-            <span>Smart Career & Skill Recommendation Platform</span>
+            <span>Smart Career & Skill Development Platform</span>
           </div>
 
           {/* Main Headline */}
