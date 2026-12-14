@@ -45,8 +45,12 @@ export function EmptyState({
   action = null
 }) {
   return (
-    <div className="p-10 rounded-3xl bg-slate-900/50 border border-slate-800/80 flex flex-col items-center justify-center text-center space-y-3">
-      <div className="w-12 h-12 rounded-2xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-400">
+    <div
+      role="status"
+      aria-live="polite"
+      className="p-10 rounded-3xl bg-slate-900/50 border border-slate-800/80 flex flex-col items-center justify-center text-center space-y-3"
+    >
+      <div className="w-12 h-12 rounded-2xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-400" aria-hidden="true">
         <Icon className="w-6 h-6" />
       </div>
       <div className="space-y-1 max-w-md">
