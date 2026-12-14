@@ -425,6 +425,19 @@ export default function PlacementDashboardPage({ showToast }) {
                     <option value="PLACEMENT_READY">Placement Ready</option>
                     <option value="PLACED">Placed</option>
                   </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDepartmentId('ALL');
+                      setStatusFilter('ALL');
+                      setSearch('');
+                      setReadinessRange('ALL');
+                      setTrainingRequired('ALL');
+                    }}
+                    className="px-3 py-2 rounded-xl border border-purple-500/30 bg-purple-500/10 text-xs font-semibold text-purple-200 hover:bg-purple-500/20 transition-colors"
+                  >
+                    Reset Filters
+                  </button>
                 </>
               }
               columns={[
