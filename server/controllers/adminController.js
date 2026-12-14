@@ -1,3 +1,4 @@
+
 import bcrypt from 'bcryptjs';
 import AdminModel from '../models/adminModel.js';
 import UserModel from '../models/userModel.js';
@@ -24,6 +25,42 @@ export const AdminController = {
     } catch (error) {
       console.error('Admin listUsers error:', error);
       return res.status(500).json({ success: false, message: 'Failed to retrieve users.' });
+    }
+  },
+
+  // GET /api/admin/users/paginated
+  listUsersPaginated(req, res) {
+    try {
+      const {
+        search,
+        role,
+        status,
+        sortBy,
+        sortOrder,
+        page,
+        pageSize
+      } = req.query;
+
+      const result = AdminModel.listUsersPaginated({
+        search,
+        role,
+        status,
+        sortBy,
+        sortOrder,
+        page,
+        pageSize
+      });
+
+      return res.status(200).json({
+        success: true,
+        ...result
+      });
+    } catch (error) {
+      console.error('Admin paginated listUsers error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to retrieve paginated users.'
+      });
     }
   },
 
