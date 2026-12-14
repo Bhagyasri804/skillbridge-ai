@@ -113,6 +113,11 @@ export default function DataTable({
                 {columns.map((col) => (
                   <th
                     key={col.key}
+                    aria-sort={
+                      sortKey === col.key
+                        ? sortDir === 'asc' ? 'ascending' : 'descending'
+                        : col.sortable ? 'none' : undefined
+                    }
                     className={`px-4 py-3.5 whitespace-nowrap ${
                       col.align === 'right' ? 'text-right' : 'text-left'
                     }`}
@@ -120,6 +125,11 @@ export default function DataTable({
                     {col.sortable ? (
                       <button
                         type="button"
+                        aria-label={`Sort by ${col.label}${
+                          sortKey === col.key
+                            ? sortDir === 'asc' ? ', currently ascending' : ', currently descending'
+                            : ''
+                        }`}
                         onClick={() => handleSort(col.key)}
                         className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
                       >
