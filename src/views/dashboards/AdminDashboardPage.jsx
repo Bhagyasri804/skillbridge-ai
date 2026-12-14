@@ -36,6 +36,15 @@ export default function AdminDashboardPage({ showToast }) {
 
   const [overview, setOverview] = useState(null);
   const [users, setUsers] = useState([]);
+  const [managementUsers, setManagementUsers] = useState([]);
+  const [usersPage, setUsersPage] = useState(1);
+  const [usersPagination, setUsersPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    total: 0,
+    totalPages: 0
+  });
+  const [usersLoading, setUsersLoading] = useState(false);
   const [assignments, setAssignments] = useState([]);
   const [institutions, setInstitutions] = useState([]);
   const [invitations, setInvitations] = useState([]);
@@ -104,6 +113,43 @@ export default function AdminDashboardPage({ showToast }) {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchUsersPage = async () => {
+      try {
+        setUsersLoading(true);
+        const result = await adminService.listUsersPage({
+          search: userSearch,
+          role: roleFilter === 'ALL' ? '' : roleFilter,
+          status: statusFilter === 'ALL' ? '' : statusFilter,
+          page: usersPage,
+          pageSize: 10
+        });
+
+        if (!cancelled) {
+          setManagementUsers(result.users || []);
+          setUsersPagination(result.pagination || {
+            page: usersPage,
+            pageSize: 10,
+            total: 0,
+            totalPages: 0
+          });
+        }
+      } catch (err) {
+        if (!cancelled) showToast(err.message, 'error');
+      } finally {
+        if (!cancelled) setUsersLoading(false);
+      }
+    };
+
+    fetchUsersPage();
+    return () => { cancelled = true; };
+  }, [userSearch, roleFilter, statusFilter, usersPage, showToast]);
+
+  useEffect(() => {
+    setUsersPage(1);
+  }, [userSearch, roleFilter, statusFilter]);
 
   const filteredUsers = users.filter((u) => {
     const matchesSearch =
@@ -325,7 +371,7 @@ export default function AdminDashboardPage({ showToast }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 <StatCard
                   title="Total Registered Users"
-                  subtitle={`${overview.stats.activeUsers} active · ${overview.stats.inactiveUsers} inactive`}
+                  subtitle={`${overview.stats.activeUsers} active Â· ${overview.stats.inactiveUsers} inactive`}
                   value={overview.stats.totalUsers}
                   icon={Users}
                   color="purple"
@@ -347,12 +393,12 @@ export default function AdminDashboardPage({ showToast }) {
                 />
                 <StatCard
                   title="Mentors & Officers"
-                  subtitle={`${overview.stats.byRole.MENTOR} Mentors · ${overview.stats.byRole.PLACEMENT_OFFICER} Officers`}
+                  subtitle={`${overview.stats.byRole.MENTOR} Mentors Â· ${overview.stats.byRole.PLACEMENT_OFFICER} Officers`}
                   value={overview.stats.byRole.MENTOR + overview.stats.byRole.PLACEMENT_OFFICER}
                   icon={UserCheck}
                   color="emerald"
-                  footerLeft="Recruiters · Admins"
-                  footerRight={`${overview.stats.byRole.RECRUITER} · ${overview.stats.byRole.ADMIN}`}
+                  footerLeft="Recruiters Â· Admins"
+                  footerRight={`${overview.stats.byRole.RECRUITER} Â· ${overview.stats.byRole.ADMIN}`}
                 />
               </div>
 
@@ -395,7 +441,7 @@ export default function AdminDashboardPage({ showToast }) {
                   items={overview.popularSkills.map((s) => ({
                     label: s.name,
                     value: s.count,
-                    hint: `${s.advancedCount} adv · ${s.intermediateCount} int`
+                    hint: `${s.advancedCount} adv Â· ${s.intermediateCount} int`
                   }))}
                   emptyTitle="No skill assessments recorded yet"
                   emptyDescription="Skills appear here when students save their technical skill assessments."
@@ -467,7 +513,7 @@ export default function AdminDashboardPage({ showToast }) {
           {activeTab === 'users' && (
             <div className="space-y-4">
               <DataTable
-                data={filteredUsers}
+                data={managementUsers}
                 searchPlaceholder="Search users by name or email..."
                 externalSearch={{ value: userSearch, onChange: setUserSearch }}
                 filters={
@@ -526,7 +572,7 @@ export default function AdminDashboardPage({ showToast }) {
                     sortable: true,
                     render: (u) => (
                       <div className="text-[11px]">
-                        <p className="text-slate-200">{u.institution_name || '—'}</p>
+                        <p className="text-slate-200">{u.institution_name || 'â€”'}</p>
                         {u.department_name && <p className="text-slate-500">{u.department_name}</p>}
                       </div>
                     )
@@ -554,7 +600,7 @@ export default function AdminDashboardPage({ showToast }) {
                     sortable: true,
                     render: (u) => (
                       <span className="text-[11px] text-slate-400 font-mono">
-                        {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
+                        {u.created_at ? new Date(u.created_at).toLocaleDateString() : 'â€”'}
                       </span>
                     )
                   },
@@ -593,6 +639,34 @@ export default function AdminDashboardPage({ showToast }) {
                   }
                 ]}
               />
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 py-3">
+                <p className="text-xs text-slate-400">
+                  {usersLoading
+                    ? 'Loading users...'
+                    : `Showing ${usersPagination.total === 0 ? 0 : (usersPagination.page - 1) * usersPagination.pageSize + 1}-${Math.min(usersPagination.page * usersPagination.pageSize, usersPagination.total)} of ${usersPagination.total} users`}
+                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={usersPage <= 1 || usersLoading}
+                    onClick={() => setUsersPage((page) => Math.max(1, page - 1))}
+                    className="px-3 py-2 rounded-lg border border-slate-700 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-xs text-slate-300">
+                    Page {usersPagination.page} of {Math.max(1, usersPagination.totalPages)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={usersPage >= usersPagination.totalPages || usersLoading}
+                    onClick={() => setUsersPage((page) => page + 1)}
+                    className="px-3 py-2 rounded-lg border border-slate-700 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
@@ -703,7 +777,7 @@ export default function AdminDashboardPage({ showToast }) {
                   {
                     key: 'notes',
                     label: 'Notes',
-                    render: (a) => <span className="text-slate-400">{a.notes || '—'}</span>
+                    render: (a) => <span className="text-slate-400">{a.notes || 'â€”'}</span>
                   },
                   {
                     key: 'actions',
@@ -954,7 +1028,7 @@ export default function AdminDashboardPage({ showToast }) {
                   {
                     key: 'institution_name',
                     label: 'Institution',
-                    render: (inv) => inv.institution_name || '—'
+                    render: (inv) => inv.institution_name || 'â€”'
                   },
                   {
                     key: 'accepted_at',
@@ -1001,7 +1075,7 @@ export default function AdminDashboardPage({ showToast }) {
                   render: (a) => (
                     <div>
                       <p className="font-semibold text-white">{a.actor_name || 'System'}</p>
-                      <p className="text-[11px] text-slate-400">{a.actor_role || '—'}</p>
+                      <p className="text-[11px] text-slate-400">{a.actor_role || 'â€”'}</p>
                     </div>
                   )
                 },
@@ -1010,7 +1084,7 @@ export default function AdminDashboardPage({ showToast }) {
                   label: 'Details',
                   render: (a) => (
                     <span className="text-[11px] text-slate-300 font-mono break-all">
-                      {a.details || '—'}
+                      {a.details || 'â€”'}
                     </span>
                   )
                 },

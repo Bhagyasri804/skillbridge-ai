@@ -1,3 +1,4 @@
+
 import { apiRequest } from './apiClient';
 
 export const studentService = {
@@ -12,12 +13,21 @@ export const studentService = {
 
 export const adminService = {
   getOverview: () => apiRequest('/api/admin/overview'),
+
   listUsers: (params = {}) => {
     const qs = new URLSearchParams(
       Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
     ).toString();
     return apiRequest(`/api/admin/users${qs ? `?${qs}` : ''}`);
   },
+
+  listUsersPage: (params = {}) => {
+    const qs = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
+    ).toString();
+    return apiRequest(`/api/admin/users/paginated${qs ? `?${qs}` : ''}`);
+  },
+
   createUser: (payload) => apiRequest('/api/admin/users', { method: 'POST', body: payload }),
   updateUserRole: (userId, payload) =>
     apiRequest(`/api/admin/users/${userId}/role`, { method: 'PATCH', body: payload }),

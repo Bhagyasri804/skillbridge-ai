@@ -1,3 +1,4 @@
+
 import crypto from 'crypto';
 import db from '../db/connection.js';
 import { ROLES, VALID_ROLES } from '../utils/authConfig.js';
@@ -187,6 +188,106 @@ export const AdminModel = {
     `).all(...params);
 
     return rows.map((r) => ({ ...r, is_active: Boolean(r.is_active) }));
+  },
+
+  // Paginated user listing for the admin user-management table
+  listUsersPaginated({
+    search = '',
+    role = 'ALL',
+    status = 'ALL',
+    sortBy = 'created_at',
+    sortOrder = 'DESC',
+    page = 1,
+    pageSize = 10
+  } = {}) {
+    const conditions = [];
+    const params = [];
+
+    if (search && search.trim()) {
+      const like = `%${search.trim().toLowerCase()}%`;
+      conditions.push('(LOWER(u.name) LIKE ? OR LOWER(u.email) LIKE ?)');
+      params.push(like, like);
+    }
+
+    if (role && role !== 'ALL' && VALID_ROLES.includes(role)) {
+      conditions.push('u.role = ?');
+      params.push(role);
+    }
+
+    if (status === 'ACTIVE') {
+      conditions.push('u.is_active = 1');
+    } else if (status === 'INACTIVE') {
+      conditions.push('u.is_active = 0');
+    }
+
+    const allowedSortCols = {
+      name: 'u.name',
+      email: 'u.email',
+      role: 'u.role',
+      is_active: 'u.is_active',
+      created_at: 'u.created_at',
+      last_login_at: 'u.last_login_at'
+    };
+
+    const safeSortCol = allowedSortCols[sortBy] || 'u.created_at';
+    const safeOrder = String(sortOrder).toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
+
+    const parsedPage = Number.parseInt(page, 10);
+    const parsedPageSize = Number.parseInt(pageSize, 10);
+
+    const safePage = Number.isFinite(parsedPage) && parsedPage > 0
+      ? parsedPage
+      : 1;
+
+    const safePageSize = Number.isFinite(parsedPageSize)
+      ? Math.min(50, Math.max(1, parsedPageSize))
+      : 10;
+
+    const whereClause = conditions.length > 0
+      ? `WHERE ${conditions.join(' AND ')}`
+      : '';
+
+    const totalRow = db.prepare(`
+      SELECT COUNT(*) AS total
+      FROM users u
+      ${whereClause}
+    `).get(...params);
+
+    const total = totalRow.total;
+    const totalPages = Math.ceil(total / safePageSize);
+    const currentPage = totalPages > 0
+      ? Math.min(safePage, totalPages)
+      : 1;
+
+    const offset = (currentPage - 1) * safePageSize;
+
+    const rows = db.prepare(`
+      SELECT
+        u.id, u.name, u.email, u.role, u.is_active,
+        u.institution_id, u.department_id,
+        u.last_login_at, u.created_at, u.updated_at,
+        i.name AS institution_name,
+        d.name AS department_name
+      FROM users u
+      LEFT JOIN institutions i ON i.id = u.institution_id
+      LEFT JOIN departments d ON d.id = u.department_id
+      ${whereClause}
+      ORDER BY ${safeSortCol} ${safeOrder}, u.id ASC
+      LIMIT ? OFFSET ?
+    `).all(...params, safePageSize, offset);
+
+    return {
+      users: rows.map((r) => ({
+        ...r,
+        is_active: Boolean(r.is_active)
+      })),
+      pagination: {
+        page: currentPage,
+        pageSize: safePageSize,
+        total,
+        totalPages
+      }
+    };
   },
 
   listAssignments() {
