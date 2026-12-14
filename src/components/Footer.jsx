@@ -1,7 +1,13 @@
 import React from 'react';
-import { Sparkles, Heart, Code2, ShieldCheck, ExternalLink } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { getDashboardPageForRole, getRoleMeta } from '../utils/roles';
+import { Sparkles, Heart, ShieldCheck } from 'lucide-react';
 
 export default function Footer({ onNavigate }) {
+  const { user, isAuthenticated } = useAuth();
+  const dashboardPage = isAuthenticated ? getDashboardPageForRole(user?.role) : 'dashboard';
+  const dashboardLabel = isAuthenticated ? getRoleMeta(user?.role).dashboardLabel : 'Student Dashboard';
+
   return (
     <footer className="border-t border-slate-800/80 bg-[#060810] text-slate-400 py-12 px-4 sm:px-6 lg:px-8 mt-20">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -16,12 +22,12 @@ export default function Footer({ onNavigate }) {
             </span>
           </div>
           <p className="text-sm text-slate-400 max-w-md leading-relaxed">
-            Empowering college students and self-learners to navigate dynamic tech careers.
-            Assess your competencies, discover high-affinity roles, and bridge skill gaps with actionable roadmaps.
+            Empowering students, mentors, recruiters, and placement cells on one unified career readiness platform.
+            Assess competencies, discover high-affinity roles, and bridge skill gaps with actionable roadmaps.
           </p>
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>100% Client-side privacy &bull; Persistent LocalStorage &bull; Ready for AI LLMs</span>
+            <span>Role-Based Access Control &bull; Consent-First Privacy &bull; SQLite Persistence</span>
           </div>
         </div>
 
@@ -30,27 +36,27 @@ export default function Footer({ onNavigate }) {
           <p className="text-sm font-semibold text-slate-200 uppercase tracking-wider">Navigation</p>
           <ul className="space-y-2 text-sm">
             <li>
-              <button onClick={() => onNavigate('home')} className="hover:text-purple-400 transition-colors">
+              <button onClick={() => onNavigate('home')} className="hover:text-purple-400 transition-colors cursor-pointer">
                 Home Overview
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('dashboard')} className="hover:text-purple-400 transition-colors">
-                Student Dashboard
+              <button onClick={() => onNavigate(dashboardPage)} className="hover:text-purple-400 transition-colors cursor-pointer">
+                {dashboardLabel}
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('assessment')} className="hover:text-purple-400 transition-colors">
+              <button onClick={() => onNavigate('assessment')} className="hover:text-purple-400 transition-colors cursor-pointer">
                 Skill Assessment
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('careers')} className="hover:text-purple-400 transition-colors">
+              <button onClick={() => onNavigate('careers')} className="hover:text-purple-400 transition-colors cursor-pointer">
                 Career Recommendations
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('roadmap')} className="hover:text-purple-400 transition-colors">
+              <button onClick={() => onNavigate('roadmap')} className="hover:text-purple-400 transition-colors cursor-pointer">
                 Learning Roadmaps
               </button>
             </li>
@@ -86,11 +92,11 @@ export default function Footer({ onNavigate }) {
       </div>
 
       <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-        <p>&copy; {new Date().getFullYear()} SkillBridge AI. Built for student career empowerment.</p>
+        <p>&copy; {new Date().getFullYear()} SkillBridge AI. Built for career empowerment.</p>
         <div className="flex items-center gap-1">
           <span>Crafted with</span>
           <Heart className="w-3.5 h-3.5 text-purple-500 inline fill-purple-500" />
-          <span>using React, Tailwind CSS & Vite</span>
+          <span>using React, Tailwind CSS & Express</span>
         </div>
       </div>
     </footer>

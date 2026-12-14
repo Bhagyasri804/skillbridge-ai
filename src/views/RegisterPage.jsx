@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, User, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { getDashboardPageForRole } from '../utils/roles';
+import { Sparkles, User, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, CheckCircle2, ShieldCheck, KeyRound } from 'lucide-react';
 
 export default function RegisterPage({ onNavigate, showToast }) {
   const { register } = useAuth();
@@ -9,6 +10,8 @@ export default function RegisterPage({ onNavigate, showToast }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showInviteField, setShowInviteField] = useState(false);
+  const [inviteToken, setInviteToken] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -18,7 +21,6 @@ export default function RegisterPage({ onNavigate, showToast }) {
     e.preventDefault();
     setError('');
 
-    // Frontend validation
     if (!name.trim() || name.trim().length < 2) {
       setError('Full Name must be at least 2 characters long.');
       return;
@@ -46,11 +48,12 @@ export default function RegisterPage({ onNavigate, showToast }) {
         name: name.trim(),
         email: email.trim(),
         password,
-        confirmPassword
+        confirmPassword,
+        inviteToken: inviteToken.trim() || undefined
       });
 
       showToast(res.message || 'Registration successful! Welcome to SkillBridge AI.', 'success');
-      onNavigate('dashboard');
+      onNavigate(getDashboardPageForRole(res.user?.role), res.user);
     } catch (err) {
       setError(err.message || 'Failed to register account.');
     } finally {
@@ -77,7 +80,7 @@ export default function RegisterPage({ onNavigate, showToast }) {
             Create Your Account
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 max-w-sm mx-auto">
-            Join thousands of college students accelerating their careers with AI-powered skill mapping.
+            Join SkillBridge AI as a student to accelerate your career with AI-powered skill mapping.
           </p>
         </div>
 
@@ -161,7 +164,7 @@ export default function RegisterPage({ onNavigate, showToast }) {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -197,7 +200,7 @@ export default function RegisterPage({ onNavigate, showToast }) {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
                 >
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -210,6 +213,32 @@ export default function RegisterPage({ onNavigate, showToast }) {
                 <p className="text-[11px] text-emerald-400 pt-0.5 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" /> Passwords match
                 </p>
+              )}
+            </div>
+
+            {/* Optional Admin-Issued Invitation Token */}
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowInviteField(!showInviteField)}
+                className="text-[11px] text-slate-400 hover:text-purple-300 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <KeyRound className="w-3 h-3" />
+                <span>{showInviteField ? 'Hide invitation token' : 'Have an admin invitation token?'}</span>
+              </button>
+              {showInviteField && (
+                <div className="mt-2 space-y-1">
+                  <input
+                    type="text"
+                    value={inviteToken}
+                    onChange={(e) => setInviteToken(e.target.value)}
+                    placeholder="Paste admin-issued invite token (optional)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                  />
+                  <p className="text-[10px] text-slate-500">
+                    Public sign-ups without an invitation token are automatically registered as Students.
+                  </p>
+                </div>
               )}
             </div>
 
@@ -240,7 +269,7 @@ export default function RegisterPage({ onNavigate, showToast }) {
               <button
                 type="button"
                 onClick={() => onNavigate('login')}
-                className="font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2 ml-1"
+                className="font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2 ml-1 cursor-pointer"
               >
                 Sign In
               </button>
