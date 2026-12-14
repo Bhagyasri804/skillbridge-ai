@@ -3,8 +3,13 @@ import { Sparkles, AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
 
 export function LoadingState({ message = 'Loading live workspace data...' }) {
   return (
-    <div className="p-12 rounded-3xl bg-slate-900/60 border border-slate-800/80 flex flex-col items-center justify-center text-center space-y-4">
-      <div className="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400 animate-pulse">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className="p-12 rounded-3xl bg-slate-900/60 border border-slate-800/80 flex flex-col items-center justify-center text-center space-y-4"
+    >
+      <div className="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400 animate-pulse" aria-hidden="true">
         <Sparkles className="w-6 h-6 animate-spin" />
       </div>
       <div className="space-y-1">
