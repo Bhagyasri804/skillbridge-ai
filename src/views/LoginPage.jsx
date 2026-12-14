@@ -1,11 +1,35 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { getDashboardPageForRole } from '../utils/roles';
-import { Sparkles, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ROLES, getDashboardPageForRole } from '../utils/roles';
+import {
+  Sparkles,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  AlertCircle,
+  CheckCircle2,
+  ShieldCheck,
+  GraduationCap,
+  Users,
+  Briefcase,
+  Building2,
+  Shield
+} from 'lucide-react';
+
+const ROLE_OPTIONS = [
+  { id: ROLES.STUDENT, label: 'Student', icon: GraduationCap },
+  { id: ROLES.MENTOR, label: 'Mentor', icon: Users },
+  { id: ROLES.RECRUITER, label: 'Recruiter', icon: Briefcase },
+  { id: ROLES.ADMIN, label: 'Admin', icon: Shield },
+  { id: ROLES.PLACEMENT_OFFICER, label: 'Placement Officer', icon: Building2 }
+];
 
 export default function LoginPage({ onNavigate, showToast }) {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
 
+  const [selectedRole, setSelectedRole] = useState(ROLES.STUDENT);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -14,6 +38,14 @@ export default function LoginPage({ onNavigate, showToast }) {
   const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
+
+  const selectedRoleLabel =
+    ROLE_OPTIONS.find((r) => r.id === selectedRole)?.label || 'Student';
+
+  const handleSelectRole = (roleId) => {
+    setSelectedRole(roleId);
+    if (error) setError('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,9 +69,25 @@ export default function LoginPage({ onNavigate, showToast }) {
 
     try {
       setLoading(true);
-      const res = await login({ email: email.trim(), password });
+      const res = await login({
+        email: email.trim(),
+        password,
+        role: selectedRole
+      });
+
+      const actualRole = res.user?.role;
+      if (actualRole !== selectedRole) {
+        await logout();
+        const actualLabel =
+          ROLE_OPTIONS.find((r) => r.id === actualRole)?.label || actualRole || 'another role';
+        setError(
+          `Role mismatch: This account is registered as ${actualLabel}, not ${selectedRoleLabel}.`
+        );
+        return;
+      }
+
       showToast(res.message || 'Login successful! Welcome back.', 'success');
-      const targetPage = getDashboardPageForRole(res.user?.role);
+      const targetPage = getDashboardPageForRole(actualRole);
       onNavigate(targetPage, res.user);
     } catch (err) {
       setError(err.message || 'Invalid email or password.');
@@ -65,7 +113,7 @@ export default function LoginPage({ onNavigate, showToast }) {
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-purple-600/15 blur-[120px] pointer-events-none rounded-full" />
       <div className="absolute bottom-10 right-10 w-64 h-64 bg-indigo-600/10 blur-[90px] pointer-events-none rounded-full" />
 
-      <div className="max-w-md w-full space-y-8 relative z-10">
+      <div className="max-w-lg w-full space-y-8 relative z-10">
         {/* Header */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 shadow-lg shadow-purple-900/40 border border-purple-400/30">
@@ -80,7 +128,7 @@ export default function LoginPage({ onNavigate, showToast }) {
         </div>
 
         {/* Card Form */}
-        <div className="p-8 rounded-3xl bg-slate-900/80 border border-purple-500/30 shadow-2xl backdrop-blur-xl space-y-6">
+        <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/80 border border-purple-500/30 shadow-2xl backdrop-blur-xl space-y-6">
           {/* Error Banner */}
           {error && (
             <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs flex items-start gap-3 animate-in fade-in duration-200">
@@ -90,6 +138,56 @@ export default function LoginPage({ onNavigate, showToast }) {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Role Selection Section */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                  Sign in as
+                </label>
+                <span className="text-[11px] font-semibold text-purple-300">
+                  {selectedRoleLabel}
+                </span>
+              </div>
+
+              <div
+                role="radiogroup"
+                aria-label="Sign in as"
+                className="grid grid-cols-2 sm:grid-cols-3 gap-2"
+              >
+                {ROLE_OPTIONS.map((roleOption) => {
+                  const Icon = roleOption.icon;
+                  const isSelected = selectedRole === roleOption.id;
+                  return (
+                    <button
+                      key={roleOption.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => handleSelectRole(roleOption.id)}
+                      className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all text-left cursor-pointer ${
+                        roleOption.id === ROLES.PLACEMENT_OFFICER ? 'col-span-2 sm:col-span-2' : ''
+                      } ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-purple-600/30 to-indigo-600/30 border-purple-500 text-white shadow-md shadow-purple-950/50 ring-1 ring-purple-400/40'
+                          : 'bg-slate-950/75 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200 hover:bg-slate-900'
+                      }`}
+                    >
+                      <span
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
+                          isSelected
+                            ? 'bg-purple-600/30 border-purple-400/40 text-purple-200'
+                            : 'bg-slate-900 border-slate-800 text-slate-500'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="truncate">{roleOption.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Email Field */}
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
@@ -168,7 +266,7 @@ export default function LoginPage({ onNavigate, showToast }) {
                 </>
               ) : (
                 <>
-                  <span>Sign In to SkillBridge</span>
+                  <span>Sign In as {selectedRoleLabel}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

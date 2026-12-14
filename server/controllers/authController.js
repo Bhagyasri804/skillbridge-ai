@@ -5,7 +5,15 @@ import db from '../db/connection.js';
 import UserModel from '../models/userModel.js';
 import AdminModel from '../models/adminModel.js';
 import ActivityModel from '../models/activityModel.js';
-import { getCookieOptions, getJwtSecret, ROLES } from '../utils/authConfig.js';
+import { getCookieOptions, getJwtSecret, ROLES, VALID_ROLES } from '../utils/authConfig.js';
+
+const ROLE_LABELS = {
+  STUDENT: 'Student',
+  MENTOR: 'Mentor',
+  RECRUITER: 'Recruiter',
+  ADMIN: 'Admin',
+  PLACEMENT_OFFICER: 'Placement Officer'
+};
 
 const generateToken = (user) => {
   const secret = getJwtSecret();
@@ -126,8 +134,17 @@ export const AuthController = {
    */
   async login(req, res) {
     try {
-      const { email, password } = req.body;
+      const { email, password, role: requestedRole } = req.body;
       const normalizedEmail = email.trim().toLowerCase();
+
+      if (requestedRole !== undefined && requestedRole !== null && requestedRole !== '') {
+        if (!VALID_ROLES.includes(requestedRole)) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid role selected.'
+          });
+        }
+      }
 
       const user = UserModel.findByEmail(normalizedEmail);
       if (!user) {
@@ -149,6 +166,15 @@ export const AuthController = {
         return res.status(403).json({
           success: false,
           message: 'Your account has been deactivated. Please contact an administrator.'
+        });
+      }
+
+      if (requestedRole && user.role !== requestedRole) {
+        const selectedLabel = ROLE_LABELS[requestedRole] || requestedRole;
+        const actualLabel = ROLE_LABELS[user.role] || user.role;
+        return res.status(403).json({
+          success: false,
+          message: `Cannot sign in as ${selectedLabel}. This account is registered as ${actualLabel}. Please select ${actualLabel} to sign in.`
         });
       }
 
