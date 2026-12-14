@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Search, X, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { EmptyState } from './StateViews';
 
 export default function DataTable({
@@ -84,7 +84,7 @@ export default function DataTable({
                   aria-label="Clear search"
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                 >
-                  ?
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
@@ -96,7 +96,14 @@ export default function DataTable({
       {/* Table or Empty State */}
       {processedRows.length === 0 ? (
         <div className="p-6">
-          <EmptyState title={emptyTitle} description={emptyDescription} />
+          <EmptyState
+            title={searchValue.trim() ? `No results for "${searchValue.trim()}"` : emptyTitle}
+            description={
+              searchValue.trim()
+                ? "Try another keyword or clear your search to see all records."
+                : emptyDescription
+            }
+          />
         </div>
       ) : (
         <div className="overflow-x-auto">
