@@ -28,6 +28,7 @@ export default function RecruiterDashboardPage({ showToast }) {
 
   const [candidates, setCandidates] = useState([]);
   const [shortlisted, setShortlisted] = useState([]);
+  const [compareIds, setCompareIds] = useState([]);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -153,6 +154,21 @@ export default function RecruiterDashboardPage({ showToast }) {
   ];
 
   const displayedList = activeTab === 'shortlisted' ? shortlisted : candidates;
+  const compareCandidates = [...candidates, ...shortlisted]
+    .filter((candidate, index, all) =>
+      compareIds.includes(candidate.id) &&
+      all.findIndex((item) => item.id === candidate.id) === index
+    );
+
+  const toggleCompare = (candidate) => {
+    setCompareIds((prev) =>
+      prev.includes(candidate.id)
+        ? prev.filter((id) => id !== candidate.id)
+        : prev.length < 3
+          ? [...prev, candidate.id]
+          : (showToast('You can compare up to 3 candidates.', 'info'), prev)
+    );
+  };
 
   return (
     <DashboardLayout
@@ -251,9 +267,9 @@ export default function RecruiterDashboardPage({ showToast }) {
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-purple-500"
               >
                 <option value={0}>Any Readiness Score</option>
-                <option value={50}>Readiness ≥ 50%</option>
-                <option value={70}>Readiness ≥ 70%</option>
-                <option value={85}>Readiness ≥ 85%</option>
+                <option value={50}>Readiness â‰¥ 50%</option>
+                <option value={70}>Readiness â‰¥ 70%</option>
+                <option value={85}>Readiness â‰¥ 85%</option>
               </select>
             </div>
           </div>
@@ -300,6 +316,72 @@ export default function RecruiterDashboardPage({ showToast }) {
         </div>
       )}
 
+      {compareCandidates.length > 0 && (
+        <section className="p-5 rounded-3xl bg-slate-900/75 border border-cyan-500/30 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h3 className="text-sm font-bold text-white">Candidate Comparison</h3>
+              <p className="text-xs text-slate-400 mt-1">
+                Comparing {compareCandidates.length} of 3 candidates
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCompareIds([])}
+              className="text-xs text-red-300 hover:text-red-200"
+            >
+              Clear comparison
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {compareCandidates.map((candidate) => (
+              <div key={candidate.id} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                <div className="flex justify-between gap-2">
+                  <h4 className="text-sm font-bold text-white">{candidate.name}</h4>
+                  <button
+                    type="button"
+                    onClick={() => toggleCompare(candidate)}
+                    className="text-slate-400 hover:text-red-300"
+                    aria-label="Remove from comparison"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] text-slate-400">Job Readiness</p>
+                  <p className="text-xl font-bold text-emerald-400">{candidate.readinessScore ?? 0}%</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] text-slate-400">Skill Match</p>
+                  <p className="text-xl font-bold text-purple-400">{candidate.skillMatchPercentage ?? 0}%</p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-slate-400">Career Interest</p>
+                  <p className="text-xs text-white">{candidate.targetCareerTitle || 'Not specified'}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-slate-400">Shortlist Status</p>
+                  <p className="text-xs text-cyan-300">{candidate.shortlistStatus || (candidate.isShortlisted ? 'SHORTLISTED' : 'Not shortlisted')}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-slate-400 mb-1">Skills</p>
+                  <div className="flex flex-wrap gap-1">
+                    {(candidate.skills || []).map((skill) => (
+                      <span key={skill.id} className="text-[10px] px-2 py-1 rounded-lg bg-slate-800 text-slate-300">
+                        {skill.name}
+                      </span>
+                    ))}
+                    {(!candidate.skills || candidate.skills.length === 0) && (
+                      <span className="text-xs text-slate-500">No skills available</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {loading ? (
         <LoadingState message="Searching consented candidate portfolios..." />
       ) : error ? (
@@ -339,7 +421,7 @@ export default function RecruiterDashboardPage({ showToast }) {
                     <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
                       <GraduationCap className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                       <span className="truncate">
-                        {cand.institutionName} · Class of {cand.graduationYear}
+                        {cand.institutionName} Â· Class of {cand.graduationYear}
                       </span>
                     </p>
                   </div>
@@ -412,7 +494,14 @@ export default function RecruiterDashboardPage({ showToast }) {
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => toggleCompare(cand)}
+                disabled={!compareIds.includes(cand.id) && compareIds.length >= 3}
+                className="w-full py-2 rounded-xl text-xs font-semibold border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {compareIds.includes(cand.id) ? 'Remove from comparison' : 'Compare candidate'}
+              </button>              <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
                 <button
                   type="button"
                   onClick={() => openCandidateModal(cand.id)}
@@ -451,7 +540,7 @@ export default function RecruiterDashboardPage({ showToast }) {
                     </span>
                     <h2 className="text-2xl font-bold text-white mt-0.5">{selectedCandidate.name}</h2>
                     <p className="text-xs text-slate-400 mt-1">
-                      {selectedCandidate.degree} · {selectedCandidate.institutionName} · Class of{' '}
+                      {selectedCandidate.degree} Â· {selectedCandidate.institutionName} Â· Class of{' '}
                       {selectedCandidate.graduationYear}
                     </p>
                   </div>
