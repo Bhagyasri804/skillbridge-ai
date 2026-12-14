@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { getDashboardPageForRole } from '../utils/roles';
 import { Sparkles, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export default function LoginPage({ onNavigate, showToast }) {
@@ -18,7 +19,6 @@ export default function LoginPage({ onNavigate, showToast }) {
     e.preventDefault();
     setError('');
 
-    // Frontend validation
     if (!email.trim()) {
       setError('Email address is required.');
       return;
@@ -39,7 +39,8 @@ export default function LoginPage({ onNavigate, showToast }) {
       setLoading(true);
       const res = await login({ email: email.trim(), password });
       showToast(res.message || 'Login successful! Welcome back.', 'success');
-      onNavigate('dashboard');
+      const targetPage = getDashboardPageForRole(res.user?.role);
+      onNavigate(targetPage, res.user);
     } catch (err) {
       setError(err.message || 'Invalid email or password.');
     } finally {
@@ -74,7 +75,7 @@ export default function LoginPage({ onNavigate, showToast }) {
             Welcome Back
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 max-w-sm mx-auto">
-            Log in to access your student dashboard, tracked roadmaps, and career readiness analytics.
+            Sign in to access your personalized role dashboard, analytics, and career pathways.
           </p>
         </div>
 
@@ -124,7 +125,7 @@ export default function LoginPage({ onNavigate, showToast }) {
                     setForgotEmail(email);
                     setForgotModalOpen(true);
                   }}
-                  className="text-xs font-medium text-purple-400 hover:text-purple-300 transition-colors"
+                  className="text-xs font-medium text-purple-400 hover:text-purple-300 transition-colors cursor-pointer"
                 >
                   Forgot password?
                 </button>
@@ -147,7 +148,7 @@ export default function LoginPage({ onNavigate, showToast }) {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -181,7 +182,7 @@ export default function LoginPage({ onNavigate, showToast }) {
               <button
                 type="button"
                 onClick={() => onNavigate('register')}
-                className="font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2 ml-1"
+                className="font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2 ml-1 cursor-pointer"
               >
                 Create an account
               </button>
@@ -227,13 +228,13 @@ export default function LoginPage({ onNavigate, showToast }) {
                   <button
                     type="button"
                     onClick={() => setForgotModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500"
+                    className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 cursor-pointer"
                   >
                     Send Reset Link
                   </button>

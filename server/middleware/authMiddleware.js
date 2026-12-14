@@ -1,5 +1,15 @@
 import jwt from 'jsonwebtoken';
 import UserModel from '../models/userModel.js';
+import { getJwtSecret } from '../utils/authConfig.js';
+
+function clearSessionCookie(res) {
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/'
+  });
+}
 
 export function requireAuth(req, res, next) {
   let token = null;
@@ -21,34 +31,30 @@ export function requireAuth(req, res, next) {
   }
 
   try {
-    const jwtSecret = process.env.JWT_SECRET || 'skillbridge_fallback_secret_key';
+    const jwtSecret = getJwtSecret();
     const decoded = jwt.verify(token, jwtSecret);
 
     const user = UserModel.findById(decoded.id);
     if (!user) {
-      // Clear invalid cookie
-      res.clearCookie('token', {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        path: '/'
-      });
+      clearSessionCookie(res);
       return res.status(401).json({
         success: false,
         message: 'User session expired or user no longer exists. Please log in again.'
       });
     }
 
+    if (!user.is_active) {
+      clearSessionCookie(res);
+      return res.status(403).json({
+        success: false,
+        message: 'Your account has been deactivated. Please contact an administrator.'
+      });
+    }
+
     req.user = user;
     next();
   } catch (error) {
-    // Clear invalid or expired cookie
-    res.clearCookie('token', {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/'
-    });
+    clearSessionCookie(res);
 
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({
@@ -62,4 +68,28 @@ export function requireAuth(req, res, next) {
       message: 'Invalid authentication token.'
     });
   }
+}
+
+/**
+ * Role-based authorization middleware.
+ * Must be used after requireAuth.
+ */
+export function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required.'
+      });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: `Access denied. Required role: ${allowedRoles.join(' or ')}.`
+      });
+    }
+
+    next();
+  };
 }

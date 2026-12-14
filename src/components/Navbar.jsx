@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { getDashboardPageForRole, getRoleMeta, ROLES } from '../utils/roles';
 import {
   Sparkles,
   Compass,
@@ -11,18 +12,29 @@ import {
   LogOut,
   LogIn,
   UserPlus,
-  User,
-  ChevronRight
+  User
 } from 'lucide-react';
 
 export default function Navbar({ activePage, setActivePage, readinessScore = 0, onLogout }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAuthenticated } = useAuth();
 
+  const userRole = user?.role || ROLES.STUDENT;
+  const roleMeta = getRoleMeta(userRole);
+  const dashboardPageId = isAuthenticated ? getDashboardPageForRole(userRole) : 'dashboard';
+  const isStudentOrGuest = !isAuthenticated || userRole === ROLES.STUDENT;
+
   const navItems = [
     { id: 'home', label: 'Home', icon: Compass },
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, requiresAuth: true },
-    { id: 'assessment', label: 'Skill Assessment', icon: CheckSquare, requiresAuth: true },
+    {
+      id: dashboardPageId,
+      label: isAuthenticated ? roleMeta.dashboardLabel : 'Dashboard',
+      icon: LayoutDashboard,
+      requiresAuth: true
+    },
+    ...(isStudentOrGuest
+      ? [{ id: 'assessment', label: 'Skill Assessment', icon: CheckSquare, requiresAuth: true }]
+      : []),
     { id: 'careers', label: 'Explore Careers', icon: Compass },
     { id: 'roadmap', label: 'Learning Roadmap', icon: Map },
   ];
@@ -75,7 +87,7 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
                   isActive
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/30'
                     : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
@@ -92,26 +104,31 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
         <div className="hidden sm:flex items-center gap-3">
           {isAuthenticated ? (
             <>
-              {/* Readiness Pill */}
-              <div
-                onClick={() => handleNavClick('dashboard')}
-                className="cursor-pointer flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 hover:border-purple-500/50 transition-colors"
-                title="View Job Readiness in Dashboard"
-              >
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-                <div className="text-xs">
-                  <span className="text-slate-400">Readiness: </span>
-                  <span className="font-bold font-mono text-purple-300">{readinessScore}%</span>
+              {/* Readiness Pill (Students only) */}
+              {userRole === ROLES.STUDENT && (
+                <div
+                  onClick={() => handleNavClick('dashboard')}
+                  className="cursor-pointer flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 hover:border-purple-500/50 transition-colors"
+                  title="View Job Readiness in Dashboard"
+                >
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+                  <div className="text-xs">
+                    <span className="text-slate-400">Readiness: </span>
+                    <span className="font-bold font-mono text-purple-300">{readinessScore}%</span>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* User profile badge */}
+              {/* User profile & Role badge */}
               <div
-                onClick={() => handleNavClick('dashboard')}
+                onClick={() => handleNavClick(dashboardPageId)}
                 className="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-950/40 border border-purple-500/30 text-purple-200 text-xs font-medium hover:border-purple-500/60 transition-colors"
               >
                 <User className="w-3.5 h-3.5 text-purple-400" />
-                <span className="max-w-[120px] truncate">{user?.name}</span>
+                <span className="max-w-[110px] truncate">{user?.name}</span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${roleMeta.badgeClass}`}>
+                  {roleMeta.label}
+                </span>
               </div>
 
               {/* Logout button */}
@@ -154,7 +171,7 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
         <div className="flex lg:hidden items-center gap-2">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white focus:outline-none"
+            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white focus:outline-none cursor-pointer"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -170,10 +187,15 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
               <div className="flex items-center gap-2 text-slate-300">
                 <User className="w-4 h-4 text-purple-400" />
                 <span className="font-semibold text-white">{user?.name}</span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${roleMeta.badgeClass}`}>
+                  {roleMeta.label}
+                </span>
               </div>
-              <span className="font-bold font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">
-                Readiness: {readinessScore}%
-              </span>
+              {userRole === ROLES.STUDENT && (
+                <span className="font-bold font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">
+                  Readiness: {readinessScore}%
+                </span>
+              )}
             </div>
           )}
 
@@ -184,7 +206,7 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-purple-600/20 border border-purple-500/30 text-purple-200'
                     : 'text-slate-300 hover:bg-slate-800/80'
@@ -204,7 +226,7 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
             {isAuthenticated ? (
               <button
                 onClick={handleLogoutClick}
-                className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold text-red-400 bg-red-950/20 border border-red-500/30 hover:bg-red-950/40 transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold text-red-400 bg-red-950/20 border border-red-500/30 hover:bg-red-950/40 transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Log Out of SkillBridge AI</span>
@@ -213,13 +235,13 @@ export default function Navbar({ activePage, setActivePage, readinessScore = 0, 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   onClick={() => handleNavClick('login')}
-                  className="py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-300 bg-slate-900 border border-slate-800 text-center"
+                  className="py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-300 bg-slate-900 border border-slate-800 text-center cursor-pointer"
                 >
                   Log In
                 </button>
                 <button
                   onClick={() => handleNavClick('register')}
-                  className="py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-purple-600 text-center"
+                  className="py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-purple-600 text-center cursor-pointer"
                 >
                   Register
                 </button>

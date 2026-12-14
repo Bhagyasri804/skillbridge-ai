@@ -1,3 +1,5 @@
+import { VALID_ROLES } from '../utils/authConfig.js';
+
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 export function validateRegister(req, res, next) {
@@ -52,4 +54,12 @@ export function validateLogin(req, res, next) {
   }
 
   next();
+}
+
+export function validateRoleValue(role) {
+  return typeof role === 'string' && VALID_ROLES.includes(role);
+}
+
+export function validateEmailFormat(email) {
+  return typeof email === 'string' && EMAIL_REGEX.test(email.trim());
 }

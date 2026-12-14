@@ -1,24 +1,17 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import db from '../db/connection.js';
 import UserModel from '../models/userModel.js';
+import AdminModel from '../models/adminModel.js';
+import ActivityModel from '../models/activityModel.js';
+import { getCookieOptions, getJwtSecret, ROLES } from '../utils/authConfig.js';
 
-// Cookie options for secure HTTP-only session storage
-const getCookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-  path: '/'
-});
-
-/**
- * Generate JWT token for user
- */
 const generateToken = (user) => {
-  const secret = process.env.JWT_SECRET || 'skillbridge_fallback_secret_key';
+  const secret = getJwtSecret();
   const expiresIn = process.env.JWT_EXPIRES_IN || '7d';
   return jwt.sign(
-    { id: user.id, email: user.email },
+    { id: user.id, email: user.email, role: user.role },
     secret,
     { expiresIn }
   );
@@ -27,14 +20,22 @@ const generateToken = (user) => {
 export const AuthController = {
   /**
    * POST /api/auth/register
-   * Registers a new user with secure password hash
+   * Public registrations always default to STUDENT.
+   * Rejects attempts to self-assign privileged roles unless a valid admin-issued inviteToken is supplied.
    */
   async register(req, res) {
     try {
-      const { name, email, password } = req.body;
+      const { name, email, password, role: requestedRole, inviteToken } = req.body;
       const normalizedEmail = email.trim().toLowerCase();
 
-      // Check for existing duplicate email
+      // Reject unauthorized privileged role self-assignment attempts
+      if (requestedRole !== undefined && requestedRole !== null && requestedRole !== '' && requestedRole !== ROLES.STUDENT) {
+        return res.status(403).json({
+          success: false,
+          message: 'Privileged roles cannot be selected during public registration.'
+        });
+      }
+
       if (UserModel.emailExists(normalizedEmail)) {
         return res.status(409).json({
           success: false,
@@ -42,32 +43,74 @@ export const AuthController = {
         });
       }
 
-      // Hash password securely with bcrypt salt rounds = 10
+      let assignedRole = ROLES.STUDENT;
+      let institutionId = null;
+      let departmentId = null;
+      let validInviteId = null;
+
+      // Optional secure invitation acceptance flow for privileged roles
+      if (inviteToken && typeof inviteToken === 'string' && inviteToken.trim()) {
+        const tokenHash = crypto.createHash('sha256').update(inviteToken.trim()).digest('hex');
+        const invite = db.prepare(`
+          SELECT id, email, role, institution_id, department_id, expires_at, accepted_at
+          FROM role_invitations
+          WHERE token_hash = ?
+        `).get(tokenHash);
+
+        if (!invite || invite.accepted_at || new Date(invite.expires_at) <= new Date()) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invitation token is invalid or has expired.'
+          });
+        }
+
+        if (invite.email.toLowerCase() !== normalizedEmail) {
+          return res.status(403).json({
+            success: false,
+            message: 'Invitation email does not match the registration email address.'
+          });
+        }
+
+        assignedRole = invite.role;
+        institutionId = invite.institution_id;
+        departmentId = invite.department_id;
+        validInviteId = invite.id;
+      }
+
       const salt = await bcrypt.genSalt(10);
       const password_hash = await bcrypt.hash(password, salt);
 
-      // Save user to real database
       const newUser = UserModel.create({
         name,
         email: normalizedEmail,
-        password_hash
+        password_hash,
+        role: assignedRole,
+        institution_id: institutionId,
+        department_id: departmentId
       });
 
-      // Generate JWT session token
-      const token = generateToken(newUser);
+      if (validInviteId) {
+        db.prepare(`
+          UPDATE role_invitations SET accepted_at = CURRENT_TIMESTAMP WHERE id = ?
+        `).run(validInviteId);
+      }
 
-      // Send token in HTTP-only cookie
+      ActivityModel.log({
+        actorId: newUser.id,
+        actorRole: newUser.role,
+        action: validInviteId ? 'INVITED_USER_REGISTERED' : 'USER_REGISTERED',
+        entityType: 'user',
+        entityId: newUser.id,
+        details: { email: newUser.email, role: newUser.role }
+      });
+
+      const token = generateToken(newUser);
       res.cookie('token', token, getCookieOptions());
 
       return res.status(201).json({
         success: true,
         message: 'Registration successful! Welcome to SkillBridge AI.',
-        user: {
-          id: newUser.id,
-          name: newUser.name,
-          email: newUser.email,
-          created_at: newUser.created_at
-        }
+        user: UserModel.sanitize(newUser)
       });
     } catch (error) {
       console.error('Registration error:', error);
@@ -80,14 +123,12 @@ export const AuthController = {
 
   /**
    * POST /api/auth/login
-   * Authenticates user, verifies password hash, and sets HTTP-only cookie
    */
   async login(req, res) {
     try {
       const { email, password } = req.body;
       const normalizedEmail = email.trim().toLowerCase();
 
-      // Find user by email
       const user = UserModel.findByEmail(normalizedEmail);
       if (!user) {
         return res.status(401).json({
@@ -96,7 +137,6 @@ export const AuthController = {
         });
       }
 
-      // Verify bcrypt password hash
       const isPasswordValid = await bcrypt.compare(password, user.password_hash);
       if (!isPasswordValid) {
         return res.status(401).json({
@@ -105,21 +145,32 @@ export const AuthController = {
         });
       }
 
-      // Generate session token
-      const token = generateToken(user);
+      if (!user.is_active) {
+        return res.status(403).json({
+          success: false,
+          message: 'Your account has been deactivated. Please contact an administrator.'
+        });
+      }
 
-      // Set HTTP-only cookie
+      UserModel.touchLastLogin(user.id);
+      const safeUser = UserModel.findById(user.id);
+
+      ActivityModel.log({
+        actorId: safeUser.id,
+        actorRole: safeUser.role,
+        action: 'USER_LOGIN',
+        entityType: 'user',
+        entityId: safeUser.id,
+        details: { email: safeUser.email }
+      });
+
+      const token = generateToken(safeUser);
       res.cookie('token', token, getCookieOptions());
 
       return res.status(200).json({
         success: true,
         message: 'Login successful! Welcome back.',
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          created_at: user.created_at
-        }
+        user: safeUser
       });
     } catch (error) {
       console.error('Login error:', error);
@@ -132,7 +183,6 @@ export const AuthController = {
 
   /**
    * POST /api/auth/logout
-   * Clears HTTP-only cookie and invalidates session
    */
   async logout(req, res) {
     try {
@@ -158,20 +208,38 @@ export const AuthController = {
 
   /**
    * GET /api/auth/me
-   * Returns current authenticated user from session cookie
    */
   async getCurrentUser(req, res) {
     try {
-      // req.user was populated by requireAuth middleware
       return res.status(200).json({
         success: true,
-        user: req.user
+        user: UserModel.sanitize(req.user)
       });
     } catch (error) {
       console.error('Get current user error:', error);
       return res.status(500).json({
         success: false,
         message: 'Failed to retrieve user profile.'
+      });
+    }
+  },
+
+  /**
+   * GET /api/auth/institutions
+   * Returns institutions & departments for profile selection.
+   */
+  async listInstitutions(req, res) {
+    try {
+      const institutions = AdminModel.listInstitutions();
+      return res.status(200).json({
+        success: true,
+        institutions
+      });
+    } catch (error) {
+      console.error('List institutions error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to load institutions.'
       });
     }
   }

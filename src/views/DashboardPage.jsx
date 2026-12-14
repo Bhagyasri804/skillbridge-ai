@@ -12,20 +12,18 @@ import SkillBadge from '../components/SkillBadge';
 import {
   Sparkles,
   Award,
-  TrendingUp,
   Target,
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
   BookOpen,
-  User,
   GraduationCap,
-  Calendar,
   RotateCcw,
-  Zap,
   Bot,
-  ExternalLink,
-  Edit3
+  Edit3,
+  ShieldCheck,
+  MessageSquare,
+  Star
 } from 'lucide-react';
 
 export default function DashboardPage({
@@ -37,7 +35,9 @@ export default function DashboardPage({
   onUpdateProfile,
   onNavigate,
   onResetData,
-  showToast
+  showToast,
+  institutions = [],
+  mentorFeedback = []
 }) {
   const recommendations = calculateRecommendations(userSkills);
   const topCareer = recommendations.find(c => c.id === targetCareerId) || recommendations[0];
@@ -50,9 +50,21 @@ export default function DashboardPage({
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   // Temp profile state for modal
-  const [nameInput, setNameInput] = useState(userProfile.name);
-  const [collegeInput, setCollegeInput] = useState(userProfile.college);
-  const [yearInput, setYearInput] = useState(userProfile.graduationYear);
+  const [nameInput, setNameInput] = useState(userProfile.name || '');
+  const [collegeInput, setCollegeInput] = useState(userProfile.college || '');
+  const [yearInput, setYearInput] = useState(userProfile.graduationYear || '2026');
+  const [institutionInput, setInstitutionInput] = useState(userProfile.institutionId || '');
+  const [departmentInput, setDepartmentInput] = useState(userProfile.departmentId || '');
+  const [shareConsentInput, setShareConsentInput] = useState(Boolean(userProfile.shareWithRecruiters));
+
+  useEffect(() => {
+    setNameInput(userProfile.name || '');
+    setCollegeInput(userProfile.college || '');
+    setYearInput(userProfile.graduationYear || '2026');
+    setInstitutionInput(userProfile.institutionId || '');
+    setDepartmentInput(userProfile.departmentId || '');
+    setShareConsentInput(Boolean(userProfile.shareWithRecruiters));
+  }, [userProfile]);
 
   // Calculate target roadmap progress
   const targetRoadmap = LEARNING_ROADMAPS[topCareer.id] || LEARNING_ROADMAPS['frontend-developer'];
@@ -81,13 +93,19 @@ export default function DashboardPage({
     return () => { isMounted = false; };
   }, [userSkills, topCareer.id]);
 
-  const handleSaveProfile = (e) => {
+  const selectedInstitution = institutions.find(i => i.id === institutionInput);
+
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    onUpdateProfile({
+    const selectedInstObj = institutions.find(i => i.id === institutionInput);
+    await onUpdateProfile({
       ...userProfile,
       name: nameInput,
-      college: collegeInput,
-      graduationYear: yearInput
+      college: selectedInstObj ? selectedInstObj.name : collegeInput,
+      graduationYear: yearInput,
+      institutionId: institutionInput,
+      departmentId: departmentInput,
+      shareWithRecruiters: shareConsentInput
     });
     setProfileModalOpen(false);
     showToast('Student profile updated!', 'success');
@@ -103,17 +121,30 @@ export default function DashboardPage({
       {/* Top Welcome & Student Profile Bar */}
       <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-slate-900/90 via-purple-950/20 to-slate-900/90 border border-slate-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300">
               Student Career Hub
             </span>
             <span className="text-xs text-slate-400">Class of {userProfile.graduationYear}</span>
+            <button
+              type="button"
+              onClick={() => setProfileModalOpen(true)}
+              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                userProfile.shareWithRecruiters
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                  : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+              }`}
+              title="Manage Recruiter Visibility Consent"
+            >
+              <ShieldCheck className="w-3 h-3" />
+              <span>{userProfile.shareWithRecruiters ? 'Recruiter Sharing: On' : 'Recruiter Sharing: Off'}</span>
+            </button>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-3">
             <span>Welcome back, {userProfile.name}</span>
             <button
               onClick={() => setProfileModalOpen(true)}
-              className="text-slate-400 hover:text-purple-300 p-1 rounded-lg hover:bg-slate-800 transition-colors"
+              className="text-slate-400 hover:text-purple-300 p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
               title="Edit Profile"
             >
               <Edit3 className="w-4 h-4" />
@@ -122,7 +153,8 @@ export default function DashboardPage({
           <p className="text-xs sm:text-sm text-slate-400 flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="flex items-center gap-1.5">
               <GraduationCap className="w-4 h-4 text-purple-400" />
-              {userProfile.college}
+              {userProfile.institutionName || userProfile.college}
+              {userProfile.departmentName ? ` (${userProfile.departmentName})` : ''}
             </span>
             <span className="flex items-center gap-1.5">
               <Target className="w-4 h-4 text-emerald-400" />
@@ -135,14 +167,14 @@ export default function DashboardPage({
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => onNavigate('assessment')}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 shadow-lg shadow-purple-900/30 flex items-center gap-2 transition-all"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 shadow-lg shadow-purple-900/30 flex items-center gap-2 transition-all cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>Update Skills ({userSkills.length})</span>
           </button>
           <button
             onClick={() => onNavigate('roadmap')}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-2 transition-all"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-2 transition-all cursor-pointer"
           >
             <BookOpen className="w-4 h-4 text-indigo-400" />
             <span>Roadmap</span>
@@ -241,7 +273,7 @@ export default function DashboardPage({
             <span>Next Target:</span>
             <button
               onClick={() => onNavigate('roadmap')}
-              className="text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1"
+              className="text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1 cursor-pointer"
             >
               Resume Learning &rarr;
             </button>
@@ -251,7 +283,7 @@ export default function DashboardPage({
 
       {/* Main Content: Left 8 cols (Gaps & Skills), Right 4 cols (AI Insights & Top Careers) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Skill Gap Analysis & Current Skills */}
+        {/* Left Column: Skill Gap Analysis, Current Skills & Mentor Feedback */}
         <div className="lg:col-span-8 space-y-8">
           {/* Skill Gap Analysis Box */}
           <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/80 border border-purple-500/30 backdrop-blur-md space-y-6">
@@ -362,7 +394,7 @@ export default function DashboardPage({
               </span>
               <button
                 onClick={() => onNavigate('roadmap')}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <span>Open {topCareer.title} Roadmap</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -379,7 +411,7 @@ export default function DashboardPage({
               </div>
               <button
                 onClick={() => onNavigate('assessment')}
-                className="text-xs text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1"
+                className="text-xs text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <span>Edit All</span>
                 <ArrowRight className="w-3 h-3" />
@@ -400,6 +432,47 @@ export default function DashboardPage({
               })}
             </div>
           </div>
+
+          {/* Mentor Feedback Card (only shown when a mentor has left feedback) */}
+          {mentorFeedback.length > 0 && (
+            <div className="p-6 rounded-3xl bg-slate-900/70 border border-emerald-500/30 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-white text-base flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 text-emerald-400" />
+                  <span>Mentor Feedback ({mentorFeedback.length})</span>
+                </h3>
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  Personalized Guidance
+                </span>
+              </div>
+              <div className="space-y-3">
+                {mentorFeedback.map((fb) => (
+                  <div
+                    key={fb.id}
+                    className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-white">{fb.mentor_name}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">
+                          {fb.category}
+                        </span>
+                        {fb.rating && (
+                          <span className="inline-flex items-center gap-0.5 text-amber-300 text-[10px]">
+                            <Star className="w-3 h-3 fill-amber-300" /> {fb.rating}/5
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[10px] text-slate-500 font-mono">
+                        {new Date(fb.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="text-slate-300 leading-relaxed">{fb.feedback_text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column: AI Career Advisor & Top Recommended Careers */}
@@ -463,7 +536,7 @@ export default function DashboardPage({
               <h3 className="font-bold text-white text-base">Recommended Careers</h3>
               <button
                 onClick={() => onNavigate('careers')}
-                className="text-xs text-purple-400 hover:text-purple-300 font-semibold"
+                className="text-xs text-purple-400 hover:text-purple-300 font-semibold cursor-pointer"
               >
                 View All
               </button>
@@ -506,7 +579,7 @@ export default function DashboardPage({
                       {!isCurrentTarget && (
                         <button
                           onClick={() => handleSetTargetCareer(career.id)}
-                          className="text-purple-400 hover:text-purple-300 font-semibold"
+                          className="text-purple-400 hover:text-purple-300 font-semibold cursor-pointer"
                         >
                           Set as Target &rarr;
                         </button>
@@ -527,7 +600,7 @@ export default function DashboardPage({
                   onResetData();
                 }
               }}
-              className="text-xs text-red-400 hover:text-red-300 font-medium flex items-center gap-1"
+              className="text-xs text-red-400 hover:text-red-300 font-medium flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Data</span>
@@ -536,11 +609,11 @@ export default function DashboardPage({
         </div>
       </div>
 
-      {/* Edit Profile Modal */}
+      {/* Edit Profile & Recruiter Consent Modal */}
       {profileModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-purple-500/40 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            <h3 className="text-lg font-bold text-white">Edit Student Profile</h3>
+          <div className="w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-purple-500/40 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-lg font-bold text-white">Edit Student Profile & Privacy</h3>
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <div>
                 <label className="text-xs font-medium text-slate-300 block mb-1">Full Name</label>
@@ -553,16 +626,56 @@ export default function DashboardPage({
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">College / University</label>
-                <input
-                  type="text"
-                  value={collegeInput}
-                  onChange={(e) => setCollegeInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-purple-500"
-                  required
-                />
-              </div>
+              {institutions.length > 0 ? (
+                <>
+                  <div>
+                    <label className="text-xs font-medium text-slate-300 block mb-1">Institution</label>
+                    <select
+                      value={institutionInput}
+                      onChange={(e) => {
+                        setInstitutionInput(e.target.value);
+                        setDepartmentInput('');
+                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-purple-500"
+                    >
+                      <option value="">Other / Independent</option>
+                      {institutions.map((inst) => (
+                        <option key={inst.id} value={inst.id}>
+                          {inst.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {selectedInstitution && selectedInstitution.departments?.length > 0 && (
+                    <div>
+                      <label className="text-xs font-medium text-slate-300 block mb-1">Department</label>
+                      <select
+                        value={departmentInput}
+                        onChange={(e) => setDepartmentInput(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-purple-500"
+                      >
+                        <option value="">Select Department...</option>
+                        {selectedInstitution.departments.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div>
+                  <label className="text-xs font-medium text-slate-300 block mb-1">College / University</label>
+                  <input
+                    type="text"
+                    value={collegeInput}
+                    onChange={(e) => setCollegeInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-purple-500"
+                    required
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="text-xs font-medium text-slate-300 block mb-1">Graduation Year</label>
@@ -575,17 +688,36 @@ export default function DashboardPage({
                 />
               </div>
 
+              <div className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={shareConsentInput}
+                    onChange={(e) => setShareConsentInput(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-700 bg-slate-900 text-purple-600"
+                  />
+                  <div className="space-y-1">
+                    <span className="text-xs font-semibold text-white block">
+                      Share profile & skills with verified Recruiters
+                    </span>
+                    <span className="text-[11px] text-slate-400 block leading-relaxed">
+                      When enabled, recruiters can discover your skill portfolio, job readiness score, and career interests. Disabled by default.
+                    </span>
+                  </div>
+                </label>
+              </div>
+
               <div className="flex justify-end gap-3 pt-3">
                 <button
                   type="button"
                   onClick={() => setProfileModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500"
+                  className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 cursor-pointer"
                 >
                   Save Profile
                 </button>
