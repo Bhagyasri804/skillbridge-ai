@@ -83,6 +83,9 @@ export default function AssessmentPage({
   });
 
   const selectedCount = Object.keys(selectedMap).length;
+  const selectionPercentage = AVAILABLE_SKILLS.length === 0
+    ? 0
+    : Math.round((selectedCount / AVAILABLE_SKILLS.length) * 100);
   const levelCounts = {
     beginner: Object.values(selectedMap).filter(level => level === 'beginner').length,
     intermediate: Object.values(selectedMap).filter(level => level === 'intermediate').length,
@@ -221,6 +224,25 @@ export default function AssessmentPage({
             <span className="px-3 py-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-xs text-purple-300">
               Advanced: <strong>{levelCounts.advanced}</strong>
             </span>
+          </div>
+          <div className="space-y-2" aria-live="polite">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-400">Skill Selection Progress</span>
+              <span className="text-purple-300 font-semibold">{selectionPercentage}%</span>
+            </div>
+            <div
+              className="h-2 rounded-full bg-slate-800 overflow-hidden"
+              role="progressbar"
+              aria-label="Skill selection progress"
+              aria-valuenow={selectionPercentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="h-full rounded-full bg-purple-500 transition-all duration-300"
+                style={{ width: `${selectionPercentage}%` }}
+              />
+            </div>
           </div>
           {/* Skills Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
