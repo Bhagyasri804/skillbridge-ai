@@ -1,6 +1,6 @@
 import StudentModel from '../models/studentModel.js';
 import ActivityModel from '../models/activityModel.js';
-import { profileError } from '../utils/studentValidation.js';
+import { profileError, assessmentError } from '../utils/studentValidation.js';
 import { CAREER_MAP } from '../utils/careerEngine.js';
 
 export const StudentController = {
@@ -74,10 +74,9 @@ export const StudentController = {
 
   saveSkills(req, res) {
     try {
-      const { skills } = req.body;
-      if (!Array.isArray(skills)) {
-        return res.status(400).json({ success: false, message: 'Skills must be an array.' });
-      }
+      const { skills } = req.body || {};
+      const error = assessmentError(skills);
+      if (error) return res.status(400).json({ success: false, message: error });
 
       const data = StudentModel.saveSkills(req.user.id, skills);
 

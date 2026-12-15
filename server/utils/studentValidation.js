@@ -12,3 +12,14 @@ export function profileError(body) {
   if (body.shareWithRecruiters !== undefined && typeof body.shareWithRecruiters !== 'boolean') return 'Recruiter consent must be a boolean.';
   return null;
 }
+
+export function assessmentError(skills) {
+  if (!Array.isArray(skills) || skills.length > SKILL_MAP.size) return 'Invalid skills list.';
+  const seen = new Set();
+  for (const skill of skills) {
+    if (!skill || !SKILL_MAP.has(skill.id) || seen.has(skill.id)) return 'Skills must be known and unique.';
+    if (!['beginner', 'intermediate', 'advanced'].includes(skill.level)) return 'Invalid skill level.';
+    seen.add(skill.id);
+  }
+  return null;
+}
