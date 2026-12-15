@@ -177,6 +177,19 @@ export default function RoadmapPage({
                       {phaseCompleted}/{phaseItems.length}
                     </span>
                     <span className="text-xs text-slate-500 ml-1">done</span>
+                    <span className={`text-[10px] font-semibold px-2 py-1 rounded-full border ${
+                      phaseCompleted === phaseItems.length
+                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
+                        : phaseCompleted > 0
+                          ? 'bg-blue-500/10 border-blue-500/20 text-blue-300'
+                          : 'bg-slate-800 border-slate-700 text-slate-400'
+                    }`}>
+                      {phaseCompleted === phaseItems.length
+                        ? 'Completed'
+                        : phaseCompleted > 0
+                          ? 'In Progress'
+                          : 'Not Started'}
+                    </span>
                   </div>
                   <div className="w-24">
                     <ProgressBar value={phasePct} size="sm" colorScheme="purple" />
@@ -291,4 +304,5 @@ export default function RoadmapPage({
     </div>
   );
 }
+
 
