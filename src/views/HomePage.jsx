@@ -44,7 +44,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
     {
       icon: ListTodo,
       title: 'Actionable Learning Roadmaps',
-      description: 'Beginner-friendly step-by-step milestones with progress checkboxes and verified top-tier free tutorials.',
+      description: 'Follow structured learning steps, track your progress, and access trusted free tutorials.',
       action: 'Open Roadmaps',
       page: 'roadmap',
       tag: 'Curated'
