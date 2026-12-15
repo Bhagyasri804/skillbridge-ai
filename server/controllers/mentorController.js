@@ -1,4 +1,5 @@
 import MentorModel from '../models/mentorModel.js';
+import { boundedText, optionalScore } from '../utils/workflowValidation.js';
 import ActivityModel from '../models/activityModel.js';
 
 const VALID_CATEGORIES = new Set(['GENERAL', 'SKILL_GAP', 'ROADMAP', 'ASSESSMENT']);
@@ -64,10 +65,10 @@ export const MentorController = {
       const { studentId } = req.params;
       const { category = 'GENERAL', rating = null, feedbackText, reviewStatus = 'REVIEWED' } = req.body;
 
-      if (!feedbackText || typeof feedbackText !== 'string' || feedbackText.trim().length < 3) {
+      if (!boundedText(feedbackText, 3, 4000)) {
         return res.status(400).json({
           success: false,
-          message: 'Feedback message must be at least 3 characters long.'
+          message: 'Feedback must contain 3 to 4000 characters.'
         });
       }
 
@@ -115,10 +116,10 @@ export const MentorController = {
       const { feedbackId } = req.params;
       const { category, rating, feedbackText, reviewStatus } = req.body;
 
-      if (feedbackText !== undefined && (typeof feedbackText !== 'string' || feedbackText.trim().length < 3)) {
+      if (feedbackText !== undefined && !boundedText(feedbackText, 3, 4000)) {
         return res.status(400).json({
           success: false,
-          message: 'Feedback message must be at least 3 characters long.'
+          message: 'Feedback must contain 3 to 4000 characters.'
         });
       }
 
