@@ -11,7 +11,7 @@ import mentorRoutes from './routes/mentorRoutes.js';
 import recruiterRoutes from './routes/recruiterRoutes.js';
 import placementRoutes from './routes/placementRoutes.js';
 import { runMigrations } from './db/migrate.js';
-import { securityHeaders } from './middleware/requestProtection.js';
+import { securityHeaders, enforceMutationOrigin } from './middleware/requestProtection.js';
 import { getJwtSecret } from './utils/authConfig.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -38,7 +38,8 @@ export function createApp() {
     allowedHeaders: ['Content-Type', 'Authorization']
   }));
 
-  app.use(express.json());
+  app.use(enforceMutationOrigin(CLIENT_URL));
+  app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
 

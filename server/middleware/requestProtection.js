@@ -6,3 +6,14 @@ export function securityHeaders(req, res, next) {
   res.setHeader('Referrer-Policy', 'no-referrer');
   next();
 }
+
+export function enforceMutationOrigin(allowedOrigin) {
+  return (req, res, next) => {
+    const origin = req.headers.origin;
+    const safe = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+    if (!safe && origin && origin !== allowedOrigin) {
+      return res.status(403).json({ success: false, message: 'Request origin is not allowed.' });
+    }
+    next();
+  };
+}
