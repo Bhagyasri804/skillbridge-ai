@@ -142,6 +142,7 @@ test('Multi-role authentication, authorization, privacy, and dashboard API suite
       confirmPassword: 'password123'
     });
     assert.equal(regA.status, 201);
+    assert.match(regA.headers.get('content-type'), /application\/json/i);
     assert.equal(regA.data.user.role, 'STUDENT');
     assert.equal(regA.data.user.password_hash, undefined, 'password_hash must never be exposed');
     studentAId = regA.data.user.id;
@@ -163,6 +164,26 @@ test('Multi-role authentication, authorization, privacy, and dashboard API suite
       password: 'password123'
     });
     assert.equal(dup.status, 409);
+    assert.match(dup.headers.get('content-type'), /application\/json/i);
+    assert.match(dup.data.message, /already exists/i);
+
+    const invalid = await anonClient.request('POST', '/api/auth/register', {
+      name: 'A',
+      email: 'invalid@example.com',
+      password: 'password123'
+    });
+    assert.equal(invalid.status, 400);
+    assert.match(invalid.headers.get('content-type'), /application\/json/i);
+    assert.match(invalid.data.message, /at least 2 characters/i);
+
+    const malformed = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"name":'
+    });
+    assert.equal(malformed.status, 400);
+    assert.match(malformed.headers.get('content-type'), /application\/json/i);
+    assert.match((await malformed.json()).message, /invalid JSON/i);
   });
 
   await t.test('4. Student login, session persistence (/me), logout, and student dashboard persistence work', async () => {

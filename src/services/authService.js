@@ -6,6 +6,19 @@
 
 const API_BASE = '/api/auth';
 
+async function readJsonResponse(response) {
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json') && !contentType.includes('+json')) {
+    return null;
+  }
+
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
 export const authService = {
   /**
    * Register a new user in the database.
@@ -17,19 +30,31 @@ export const authService = {
       payload.inviteToken = inviteToken.trim();
     }
 
-    const response = await fetch(`${API_BASE}/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
-      body: JSON.stringify(payload),
-    });
+    let response;
+    try {
+      response = await fetch(`${API_BASE}/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      throw new Error('Unable to connect to the registration service. Check that the backend is running and try again.');
+    }
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
 
     if (!response.ok) {
-      throw new Error(data.message || 'Registration failed. Please try again.');
+      throw new Error(
+        data?.message ||
+        `Registration service returned an unexpected response (HTTP ${response.status}). Check the backend connection and try again.`
+      );
+    }
+
+    if (!data || typeof data !== 'object' || !data.user) {
+      throw new Error('Registration service returned an invalid response. Please try again later.');
     }
 
     return data;
