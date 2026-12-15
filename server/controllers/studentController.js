@@ -1,6 +1,6 @@
 import StudentModel from '../models/studentModel.js';
 import ActivityModel from '../models/activityModel.js';
-import { profileError, assessmentError } from '../utils/studentValidation.js';
+import { profileError, assessmentError, roadmapError } from '../utils/studentValidation.js';
 import { CAREER_MAP } from '../utils/careerEngine.js';
 
 export const StudentController = {
@@ -102,7 +102,7 @@ export const StudentController = {
 
   setTargetCareer(req, res) {
     try {
-      const { careerId } = req.body;
+      const { careerId } = req.body || {};
       if (!careerId || !CAREER_MAP.has(careerId)) {
         return res.status(400).json({ success: false, message: 'Valid target careerId is required.' });
       }
@@ -117,10 +117,9 @@ export const StudentController = {
 
   toggleRoadmapItem(req, res) {
     try {
-      const { itemId, careerId } = req.body;
-      if (!itemId || typeof itemId !== 'string') {
-        return res.status(400).json({ success: false, message: 'Valid roadmap itemId is required.' });
-      }
+      const { itemId, careerId } = req.body || {};
+      const error = roadmapError(itemId, careerId);
+      if (error) return res.status(400).json({ success: false, message: error });
 
       const data = StudentModel.toggleRoadmapItem(req.user.id, itemId, careerId || null);
       return res.status(200).json({ success: true, ...data });

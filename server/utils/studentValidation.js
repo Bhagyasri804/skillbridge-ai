@@ -23,3 +23,9 @@ export function assessmentError(skills) {
   }
   return null;
 }
+
+export function roadmapError(itemId, careerId) {
+  if (typeof itemId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(itemId)) return 'Invalid roadmap item ID.';
+  if (careerId != null && !CAREER_MAP.has(careerId)) return 'Invalid roadmap career ID.';
+  return null;
+}
