@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { LEARNING_ROADMAPS } from '../data/roadmapsData';
 import { CAREER_ROLES } from '../data/careersData';
 import ProgressBar from '../components/ProgressBar';
@@ -36,6 +36,7 @@ export default function RoadmapPage({
   const allItems = roadmap.phases.flatMap(p => p.items);
   const totalCount = allItems.length;
   const completedCount = allItems.filter(item => roadmapProgress.includes(item.id)).length;
+  const remainingCount = totalCount - completedCount;
   const overallPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const handleToggle = (itemId, itemTitle) => {
@@ -79,7 +80,7 @@ export default function RoadmapPage({
             >
               {CAREER_ROLES.map(role => (
                 <option key={role.id} value={role.id}>
-                  {role.title} {role.id === targetCareerId ? '★ (Target)' : ''}
+                  {role.title} {role.id === targetCareerId ? 'â˜… (Target)' : ''}
                 </option>
               ))}
             </select>
@@ -121,6 +122,9 @@ export default function RoadmapPage({
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 Checkpoints: <strong className="text-slate-200">{completedCount} of {totalCount} Completed</strong>
+                <span className="ml-2 px-2 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[10px] font-semibold">
+                  {remainingCount} Remaining
+                </span>
               </span>
             </div>
           </div>
@@ -287,3 +291,4 @@ export default function RoadmapPage({
     </div>
   );
 }
+
