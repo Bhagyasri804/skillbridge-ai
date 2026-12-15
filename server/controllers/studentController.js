@@ -1,5 +1,6 @@
 import StudentModel from '../models/studentModel.js';
 import ActivityModel from '../models/activityModel.js';
+import { profileError, assessmentError, roadmapError } from '../utils/studentValidation.js';
 import { CAREER_MAP } from '../utils/careerEngine.js';
 
 export const StudentController = {
@@ -14,6 +15,8 @@ export const StudentController = {
   },
 
   updateProfile(req, res) {
+    const error = profileError(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
     try {
       const {
         name,
@@ -71,10 +74,9 @@ export const StudentController = {
 
   saveSkills(req, res) {
     try {
-      const { skills } = req.body;
-      if (!Array.isArray(skills)) {
-        return res.status(400).json({ success: false, message: 'Skills must be an array.' });
-      }
+      const { skills } = req.body || {};
+      const error = assessmentError(skills);
+      if (error) return res.status(400).json({ success: false, message: error });
 
       const data = StudentModel.saveSkills(req.user.id, skills);
 
@@ -100,7 +102,7 @@ export const StudentController = {
 
   setTargetCareer(req, res) {
     try {
-      const { careerId } = req.body;
+      const { careerId } = req.body || {};
       if (!careerId || !CAREER_MAP.has(careerId)) {
         return res.status(400).json({ success: false, message: 'Valid target careerId is required.' });
       }
@@ -115,10 +117,9 @@ export const StudentController = {
 
   toggleRoadmapItem(req, res) {
     try {
-      const { itemId, careerId } = req.body;
-      if (!itemId || typeof itemId !== 'string') {
-        return res.status(400).json({ success: false, message: 'Valid roadmap itemId is required.' });
-      }
+      const { itemId, careerId } = req.body || {};
+      const error = roadmapError(itemId, careerId);
+      if (error) return res.status(400).json({ success: false, message: error });
 
       const data = StudentModel.toggleRoadmapItem(req.user.id, itemId, careerId || null);
       return res.status(200).json({ success: true, ...data });
