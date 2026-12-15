@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { AVAILABLE_SKILLS, SKILL_CATEGORIES, SKILL_PRESETS } from '../data/skillsData';
 import { calculateRecommendations } from '../services/recommendationEngine';
 import { CheckCircle2, RotateCcw, Save, Sparkles, Filter, Check, ArrowRight, Info, Zap, X } from 'lucide-react';
@@ -288,7 +288,26 @@ export default function AssessmentPage({
           </div>
 
           {/* Skills Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {filteredSkills.length === 0 ? (
+            <div className="p-8 rounded-2xl border border-slate-800 bg-slate-900/60 text-center space-y-3">
+              <h3 className="text-base font-bold text-white">No skills found</h3>
+              <p className="text-sm text-slate-400">
+                Try changing your search or filters to find matching skills.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCategory('ALL');
+                  setSearchTerm('');
+                  setShowSelectedOnly(false);
+                }}
+                className="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition-colors"
+              >
+                Clear Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredSkills.map(skill => {
               const isSelected = Boolean(selectedMap[skill.id]);
               const currentLevel = selectedMap[skill.id] || 'intermediate';
@@ -372,6 +391,7 @@ export default function AssessmentPage({
               );
             })}
           </div>
+          )}
         </div>
 
         {/* Right Column: Live Recommendations Sticky Preview (4 cols) */}
