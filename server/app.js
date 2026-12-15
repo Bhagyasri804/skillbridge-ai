@@ -11,6 +11,7 @@ import mentorRoutes from './routes/mentorRoutes.js';
 import recruiterRoutes from './routes/recruiterRoutes.js';
 import placementRoutes from './routes/placementRoutes.js';
 import { runMigrations } from './db/migrate.js';
+import { securityHeaders } from './middleware/requestProtection.js';
 import { getJwtSecret } from './utils/authConfig.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -28,6 +29,8 @@ export function createApp() {
   const app = express();
   const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.use(cors({
     origin: CLIENT_URL,
     credentials: true,
