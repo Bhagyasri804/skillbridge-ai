@@ -1,6 +1,7 @@
 import StudentModel from '../models/studentModel.js';
 import ActivityModel from '../models/activityModel.js';
 import { profileError, assessmentError, roadmapError } from '../utils/studentValidation.js';
+import { checkpointCareer } from '../utils/roadmapCatalog.js';
 import { CAREER_MAP } from '../utils/careerEngine.js';
 
 export const StudentController = {
@@ -121,7 +122,7 @@ export const StudentController = {
       const error = roadmapError(itemId, careerId);
       if (error) return res.status(400).json({ success: false, message: error });
 
-      const data = StudentModel.toggleRoadmapItem(req.user.id, itemId, careerId || null);
+      const data = StudentModel.toggleRoadmapItem(req.user.id, itemId, checkpointCareer(itemId));
       return res.status(200).json({ success: true, ...data });
     } catch (error) {
       console.error('Toggle roadmap item error:', error);
