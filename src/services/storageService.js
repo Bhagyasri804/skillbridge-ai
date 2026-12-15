@@ -23,6 +23,14 @@ const DEFAULT_INITIAL_SKILLS = [
   { id: 'problem_solving', level: 'beginner' }
 ];
 
+function validSkills(value) {
+  return Array.isArray(value) && value.every(skill => skill && typeof skill.id === 'string' && ['beginner', 'intermediate', 'advanced'].includes(skill.level));
+}
+
+function starterSkills() {
+  return DEFAULT_INITIAL_SKILLS.map(skill => ({ ...skill }));
+}
+
 export const storageService = {
   // User Skills
   getUserSkills() {
@@ -31,12 +39,13 @@ export const storageService = {
       if (!data) {
         // Save initial default and return
         this.saveUserSkills(DEFAULT_INITIAL_SKILLS);
-        return DEFAULT_INITIAL_SKILLS;
+        return starterSkills();
       }
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return validSkills(parsed) ? parsed : starterSkills();
     } catch (e) {
       console.error('Failed to load user skills from LocalStorage', e);
-      return DEFAULT_INITIAL_SKILLS;
+      return starterSkills();
     }
   },
 
