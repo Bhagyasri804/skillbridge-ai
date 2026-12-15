@@ -3,7 +3,7 @@ import { VALID_ROLES } from '../utils/authConfig.js';
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 export function validateRegister(req, res, next) {
-  const { name, email, password, confirmPassword } = req.body;
+  const { name, email, password, confirmPassword } = req.body || {};
 
   if (!name || typeof name !== 'string' || name.trim().length < 2) {
     return res.status(400).json({

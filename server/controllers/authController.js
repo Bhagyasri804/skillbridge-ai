@@ -121,7 +121,7 @@ export const AuthController = {
         user: UserModel.sanitize(newUser)
       });
     } catch (error) {
-      console.error('Registration error:', error);
+      console.error('Registration error:', error.name, error.code || 'UNEXPECTED_ERROR');
       return res.status(500).json({
         success: false,
         message: 'A database or server error occurred during registration. Please try again.'

@@ -70,10 +70,26 @@ export function createApp() {
 
   // Global Error Handler
   app.use((err, req, res, next) => {
-    console.error('Unhandled server error:', err);
-    res.status(500).json({
+    if (res.headersSent) {
+      return next(err);
+    }
+
+    console.error('Unhandled server error:', {
+      name: err.name,
+      code: err.code,
+      type: err.type
+    });
+
+    const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600
+      ? err.status
+      : 500;
+    const message = err.type === 'entity.parse.failed'
+      ? 'Request body contains invalid JSON.'
+      : 'Internal server error occurred.';
+
+    return res.status(status).json({
       success: false,
-      message: 'Internal server error occurred.'
+      message
     });
   });
 
