@@ -177,6 +177,9 @@ export default function RoadmapPage({
                       {phaseCompleted}/{phaseItems.length}
                     </span>
                     <span className="text-xs text-slate-500 ml-1">done</span>
+                    <span className="text-[10px] font-bold text-purple-300 ml-1">
+                      ({phasePct}%)
+                    </span>
                     <span className={`text-[10px] font-semibold px-2 py-1 rounded-full border ${
                       phaseCompleted === phaseItems.length
                         ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
@@ -304,5 +307,6 @@ export default function RoadmapPage({
     </div>
   );
 }
+
 
 
