@@ -72,14 +72,18 @@ export const MentorController = {
         });
       }
 
-      const safeCategory = VALID_CATEGORIES.has(category) ? category : 'GENERAL';
-      const safeStatus = VALID_REVIEW_STATUS.has(reviewStatus) ? reviewStatus : 'REVIEWED';
+      if (!VALID_CATEGORIES.has(category) || !VALID_REVIEW_STATUS.has(reviewStatus)) {
+        return res.status(400).json({ success: false, message: 'Invalid feedback category or review status.' });
+      }
+      if (!optionalScore(rating, 1, 5)) return res.status(400).json({ success: false, message: 'Rating must be between 1 and 5.' });
+      const safeCategory = category;
+      const safeStatus = reviewStatus;
 
       const feedback = MentorModel.addFeedback({
         mentorId: req.user.id,
         studentId,
         category: safeCategory,
-        rating,
+        rating: rating === '' ? null : rating,
         feedbackText,
         reviewStatus: safeStatus
       });
@@ -131,11 +135,12 @@ export const MentorController = {
         return res.status(400).json({ success: false, message: 'Invalid review status.' });
       }
 
+      if (!optionalScore(rating, 1, 5)) return res.status(400).json({ success: false, message: 'Rating must be between 1 and 5.' });
       const result = MentorModel.updateFeedback({
         mentorId: req.user.id,
         feedbackId,
         category,
-        rating,
+        rating: rating === '' ? null : rating,
         feedbackText,
         reviewStatus
       });
