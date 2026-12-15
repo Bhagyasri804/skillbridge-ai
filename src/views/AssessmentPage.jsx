@@ -202,6 +202,10 @@ export default function AssessmentPage({
             </div>
           </div>
 
+          <p className="text-xs text-slate-400" aria-live="polite">
+            Showing <span className="font-semibold text-purple-400">{filteredSkills.length}</span> of {AVAILABLE_SKILLS.length} skills
+          </p>
+
           {/* Skills Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredSkills.map(skill => {
