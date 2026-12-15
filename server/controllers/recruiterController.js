@@ -1,4 +1,6 @@
 import RecruiterModel from '../models/recruiterModel.js';
+import { candidateFilterError } from '../utils/recruiterValidation.js';
+import { boundedText } from '../utils/workflowValidation.js';
 import ActivityModel from '../models/activityModel.js';
 
 const VALID_SHORTLIST_STATUS = new Set(['SHORTLISTED', 'INTERVIEWING', 'OFFERED', 'ARCHIVED']);
@@ -7,6 +9,8 @@ export const RecruiterController = {
   listCandidates(req, res) {
     try {
       const { search = '', skills = '', career = 'ALL', minReadiness = 0, shortlistedOnly = 'false' } = req.query;
+      const error = candidateFilterError({ search, skills, career, minReadiness, shortlistedOnly });
+      if (error) return res.status(400).json({ success: false, message: error });
       const skillsArray = typeof skills === 'string' && skills.trim()
         ? skills.split(',').map((s) => s.trim()).filter(Boolean)
         : [];
