@@ -82,7 +82,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
               </span>
             </h1>
             <p className="max-w-2xl mx-auto text-base sm:text-xl text-slate-300 leading-relaxed font-normal">
-              Bridge the divide between college coursework and hiring demands.
+              Connect your college learning with real-world career opportunities.
               Evaluate your technical foundation, unlock role-match predictions, and follow step-by-step learning roadmaps.
             </p>
           </div>
