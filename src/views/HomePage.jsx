@@ -29,7 +29,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
       icon: Compass,
       title: 'AI Career Recommendations',
       description: 'Discover best-fit roles from Java Developer to AI Engineer scored by our role-affinity algorithm.',
-      action: 'View Roles',
+      action: 'Explore Roles',
       page: 'careers',
       tag: 'Scored Matches'
     },
