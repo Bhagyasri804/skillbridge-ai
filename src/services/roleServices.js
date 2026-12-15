@@ -1,5 +1,6 @@
 
-import { apiRequest } from './apiClient';
+import { apiRequest } from './apiClient.js';
+import { querySuffix } from './queryParams.js';
 
 export const studentService = {
   getDashboardData: () => apiRequest('/api/student/dashboard-data'),
@@ -15,17 +16,13 @@ export const adminService = {
   getOverview: () => apiRequest('/api/admin/overview'),
 
   listUsers: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/admin/users${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/admin/users${suffix}`);
   },
 
   listUsersPage: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/admin/users/paginated${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/admin/users/paginated${suffix}`);
   },
 
   createUser: (payload) => apiRequest('/api/admin/users', { method: 'POST', body: payload }),
