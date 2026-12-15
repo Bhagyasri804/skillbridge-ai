@@ -1,4 +1,5 @@
 import { CAREER_MAP, SKILL_MAP } from './careerEngine.js';
+import { checkpointCareer } from './roadmapCatalog.js';
 
 export function profileError(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'Profile must be an object.';
@@ -26,6 +27,8 @@ export function assessmentError(skills) {
 
 export function roadmapError(itemId, careerId) {
   if (typeof itemId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(itemId)) return 'Invalid roadmap item ID.';
-  if (careerId != null && !CAREER_MAP.has(careerId)) return 'Invalid roadmap career ID.';
+  const owner = checkpointCareer(itemId);
+  if (!owner) return 'Unknown roadmap checkpoint.';
+  if (careerId != null && owner !== careerId) return 'Checkpoint does not belong to this career.';
   return null;
 }
