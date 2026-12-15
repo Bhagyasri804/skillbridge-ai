@@ -107,9 +107,16 @@ export const storageService = {
   getUserProfile() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.USER_PROFILE);
-      return data ? JSON.parse(data) : DEFAULT_PROFILE;
+      const parsed = data ? JSON.parse(data) : null;
+      const profile = { ...DEFAULT_PROFILE };
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        for (const field of Object.keys(profile)) {
+          if (typeof parsed[field] === 'string') profile[field] = parsed[field];
+        }
+      }
+      return profile;
     } catch (e) {
-      return DEFAULT_PROFILE;
+      return { ...DEFAULT_PROFILE };
     }
   },
 
