@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AVAILABLE_SKILLS, SKILL_CATEGORIES, SKILL_PRESETS } from '../data/skillsData';
 import { calculateRecommendations } from '../services/recommendationEngine';
-import { CheckCircle2, RotateCcw, Save, Sparkles, Filter, Check, ArrowRight, Info, Zap } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Save, Sparkles, Filter, Check, ArrowRight, Info, Zap, X } from 'lucide-react';
 import ProgressBar from '../components/ProgressBar';
 
 export default function AssessmentPage({
@@ -181,13 +181,25 @@ export default function AssessmentPage({
             </div>
 
             {/* Search Input */}
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search Java, React, SQL..."
-              className="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 focus:border-purple-500 focus:outline-none text-xs text-white placeholder-slate-500 w-full sm:w-56"
-            />
+            <div className="relative w-full sm:w-56">
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search Java, React, SQL..."
+                className="px-3.5 py-2 pr-9 rounded-xl bg-slate-900/90 border border-slate-800 focus:border-purple-500 focus:outline-none text-xs text-white placeholder-slate-500 w-full"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  aria-label="Clear skill search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Skills Grid */}
