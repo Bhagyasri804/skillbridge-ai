@@ -38,6 +38,11 @@ export default function RoadmapPage({
   const completedCount = allItems.filter(item => roadmapProgress.includes(item.id)).length;
   const remainingCount = totalCount - completedCount;
   const overallPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const totalPhaseCount = roadmap.phases.length;
+  const completedPhaseCount = roadmap.phases.filter(
+    phase => phase.items.length > 0 && phase.items.every(item => roadmapProgress.includes(item.id))
+  ).length;
+  const remainingPhaseCount = totalPhaseCount - completedPhaseCount;
 
   const handleToggle = (itemId, itemTitle) => {
     const isCompleted = roadmapProgress.includes(itemId);
@@ -143,6 +148,20 @@ export default function RoadmapPage({
             <p className="text-[10px] text-slate-500 pt-1">
               Progress is automatically saved to LocalStorage.
             </p>
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center">
+                <div>
+                  <p className="text-lg font-bold text-white">{totalPhaseCount}</p>
+                  <p className="text-[9px] text-slate-500">Total Phases</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-emerald-400">{completedPhaseCount}</p>
+                  <p className="text-[9px] text-slate-500">Completed</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-amber-400">{remainingPhaseCount}</p>
+                  <p className="text-[9px] text-slate-500">Remaining</p>
+                </div>
+              </div>
           </div>
         </div>
       </div>
@@ -307,6 +326,7 @@ export default function RoadmapPage({
     </div>
   );
 }
+
 
 
 
