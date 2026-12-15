@@ -58,7 +58,10 @@ export default function AssessmentPage({
 
   const handleClearAll = () => {
     setSelectedMap({});
-    showToast('Cleared all selected skills', 'info');
+    setActiveCategory('ALL');
+    setSearchTerm('');
+    setShowSelectedOnly(false);
+    showToast('Assessment and filters reset', 'info');
   };
 
   const handleSelectAll = () => {
