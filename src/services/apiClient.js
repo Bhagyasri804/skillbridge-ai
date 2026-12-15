@@ -34,6 +34,7 @@ export async function apiRequest(url, options = {}) {
     if (!response.ok) {
       const err = new Error(data?.message || `Request failed with status ${response.status}`);
       err.status = response.status;
+      err.requestId = response.headers.get('x-request-id');
       throw err;
     }
     return data;
@@ -41,8 +42,9 @@ export async function apiRequest(url, options = {}) {
 
   const text = await response.text();
   if (!response.ok) {
-    const err = new Error(text || `Request failed with status ${response.status}`);
+    const err = new Error(`Request failed with status ${response.status}`);
     err.status = response.status;
+    err.requestId = response.headers.get('x-request-id');
     throw err;
   }
   return text;
