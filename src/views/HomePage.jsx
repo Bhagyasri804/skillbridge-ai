@@ -36,7 +36,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
     {
       icon: Target,
       title: 'In-Depth Skill Gap Analysis',
-      description: 'Pinpoint exactly which skills you already possess and which high-priority competencies you need to land interviews.',
+      description: 'Identify your existing strengths and the skills you need to improve for your career goals.',
       action: 'Analyze Gaps',
       page: 'dashboard',
       tag: 'Targeted'
