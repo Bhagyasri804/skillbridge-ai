@@ -233,7 +233,7 @@ export default function RoadmapPage({
                     </span>
                   </div>
                   <div className="w-24">
-                    <ProgressBar value={phasePct} size="sm" colorScheme="purple" />
+                    <ProgressBar value={phasePct} size="sm" colorScheme={phasePct === 100 ? "emerald" : phasePct >= 50 ? "purple" : phasePct > 0 ? "cyan" : "slate"} />
                   </div>
                 </div>
               </div>
@@ -345,6 +345,7 @@ export default function RoadmapPage({
     </div>
   );
 }
+
 
 
 
