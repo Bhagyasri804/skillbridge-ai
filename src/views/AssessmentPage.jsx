@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { AVAILABLE_SKILLS, SKILL_CATEGORIES, SKILL_PRESETS } from '../data/skillsData';
 import { calculateRecommendations } from '../services/recommendationEngine';
 import { CheckCircle2, RotateCcw, Save, Sparkles, Filter, Check, ArrowRight, Info, Zap, X } from 'lucide-react';
@@ -22,6 +22,7 @@ export default function AssessmentPage({
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [showSelectedOnly, setShowSelectedOnly] = useState(false);
+  const [sortOrder, setSortOrder] = useState('default');
 
   // Current list in format for recommendation engine
   const currentSkillsList = Object.entries(selectedMap).map(([id, level]) => ({ id, level }));
@@ -85,8 +86,11 @@ export default function AssessmentPage({
                           skill.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesSelection = !showSelectedOnly || Boolean(selectedMap[skill.id]);
     return matchesCategory && matchesSearch && matchesSelection;
+  }).sort((a, b) => {
+    if (sortOrder === 'name-asc') return a.name.localeCompare(b.name);
+    if (sortOrder === 'name-desc') return b.name.localeCompare(a.name);
+    return 0;
   });
-
   const selectedCount = Object.keys(selectedMap).length;
   const selectionPercentage = AVAILABLE_SKILLS.length === 0
     ? 0
@@ -463,3 +467,4 @@ export default function AssessmentPage({
     </div>
   );
 }
+
