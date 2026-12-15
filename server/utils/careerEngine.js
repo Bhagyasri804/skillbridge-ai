@@ -96,7 +96,7 @@ export function calculateRecommendations(userSkills = []) {
         const level = skillMap.get(skillId);
         requiredScore += LEVEL_MULTIPLIERS[level] || 0.8;
         matchedRequired.push({ id: skillId, level, isAlternate: false });
-      } else if (role.alternateRequiredSkills) {
+      } else if (skillId === 'nodejs' && role.alternateRequiredSkills) {
         const alt = role.alternateRequiredSkills.find((a) => skillMap.has(a));
         if (alt && !matchedRequired.find((m) => m.id === alt)) {
           const level = skillMap.get(alt);
