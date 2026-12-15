@@ -196,8 +196,8 @@ export function calculateJobReadinessScore(userSkills = [], completedRoadmapCoun
   const topMatch = recommendations[0] ? recommendations[0].matchPercentage : 0;
   const secondaryMatch = recommendations[1] ? recommendations[1].matchPercentage : 0;
 
-  const breadthBonus = Math.min(10, userSkills.length * 2);
-  const roadmapBonus = Math.min(15, completedRoadmapCount * 3);
+  const breadthBonus = Math.min(10, new Set(userSkills.map(s => s.id || s.skill_id)).size * 2);
+  const roadmapBonus = Math.min(15, Math.max(0, Number(completedRoadmapCount) || 0) * 3);
 
   const score = Math.round(topMatch * 0.65 + secondaryMatch * 0.1 + breadthBonus + roadmapBonus);
   return Math.min(98, Math.max(12, score));

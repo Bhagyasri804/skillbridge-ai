@@ -172,10 +172,10 @@ export function calculateJobReadinessScore(userSkills = [], completedRoadmapCoun
   const secondaryMatch = recommendations[1] ? recommendations[1].matchPercentage : 0;
 
   // Breadth bonus (having >= 4 diverse skills adds up to 10 points)
-  const breadthBonus = Math.min(10, userSkills.length * 2);
+  const breadthBonus = Math.min(10, new Set(userSkills.map(s => s.id || s.skill_id)).size * 2);
 
   // Practical roadmap checkpoints bonus (up to 15 points)
-  const roadmapBonus = Math.min(15, completedRoadmapCount * 3);
+  const roadmapBonus = Math.min(15, Math.max(0, Number(completedRoadmapCount) || 0) * 3);
 
   // Weighted formula: 65% top career match + 10% secondary career match + breadth + roadmap
   let score = Math.round((topMatch * 0.65) + (secondaryMatch * 0.10) + breadthBonus + roadmapBonus);
