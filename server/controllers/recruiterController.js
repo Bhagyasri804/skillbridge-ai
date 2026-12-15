@@ -75,11 +75,14 @@ export const RecruiterController = {
       const studentId = req.params.studentId || req.body.studentId;
       const { status = 'SHORTLISTED', targetRole = null, notes = '' } = req.body;
 
-      if (!studentId) {
+      if (!boundedText(studentId, 1, 128)) {
         return res.status(400).json({ success: false, message: 'studentId is required.' });
       }
 
-      const safeStatus = VALID_SHORTLIST_STATUS.has(status) ? status : 'SHORTLISTED';
+      if (!VALID_SHORTLIST_STATUS.has(status) || (targetRole !== null && !boundedText(targetRole, 0, 120)) || !boundedText(notes, 0, 4000)) {
+        return res.status(400).json({ success: false, message: 'Invalid shortlist status, role or notes.' });
+      }
+      const safeStatus = status;
       const result = RecruiterModel.upsertShortlist({
         recruiterId: req.user.id,
         studentId,
