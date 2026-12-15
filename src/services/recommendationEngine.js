@@ -1,5 +1,5 @@
-import { CAREER_ROLES } from '../data/careersData';
-import { AVAILABLE_SKILLS } from '../data/skillsData';
+import { CAREER_ROLES } from '../data/careersData.js';
+import { AVAILABLE_SKILLS } from '../data/skillsData.js';
 
 const LEVEL_MULTIPLIERS = {
   beginner: 0.75,
@@ -35,7 +35,7 @@ export function calculateRecommendations(userSkills = []) {
         });
       } else {
         // Check if an alternate skill satisfies it (e.g. backend alternate languages)
-        if (role.alternateRequiredSkills) {
+        if (skillId === 'nodejs' && role.alternateRequiredSkills) {
           const alternateFound = role.alternateRequiredSkills.find(alt => skillMap.has(alt));
           if (alternateFound && !matchedRequired.find(m => m.id === alternateFound)) {
             const level = skillMap.get(alternateFound);
