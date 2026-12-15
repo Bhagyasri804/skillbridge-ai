@@ -139,7 +139,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
             onClick={() => onNavigate('careers')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-purple-300 hover:text-purple-200"
           >
-            <span>Explore all career options</span>
+            <span>See All Career Paths</span>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
