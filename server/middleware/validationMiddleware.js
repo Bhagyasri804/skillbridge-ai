@@ -5,14 +5,14 @@ const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-
 export function validateRegister(req, res, next) {
   const { name, email, password, confirmPassword } = req.body || {};
 
-  if (!name || typeof name !== 'string' || name.trim().length < 2) {
+  if (!name || typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120) {
     return res.status(400).json({
       success: false,
-      message: 'Full Name must be at least 2 characters long.'
+      message: 'Full Name must contain 2 to 120 characters.'
     });
   }
 
-  if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+  if (!email || typeof email !== 'string' || email.trim().length > 254 || !EMAIL_REGEX.test(email.trim())) {
     return res.status(400).json({
       success: false,
       message: 'Please provide a valid email address.'
@@ -26,6 +26,10 @@ export function validateRegister(req, res, next) {
     });
   }
 
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    return res.status(400).json({ success: false, message: 'Password must not exceed 72 UTF-8 bytes.' });
+  }
+
   if (confirmPassword !== undefined && password !== confirmPassword) {
     return res.status(400).json({
       success: false,
@@ -37,7 +41,7 @@ export function validateRegister(req, res, next) {
 }
 
 export function validateLogin(req, res, next) {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
   if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
     return res.status(400).json({
@@ -46,10 +50,10 @@ export function validateLogin(req, res, next) {
     });
   }
 
-  if (!password || typeof password !== 'string' || password.length === 0) {
+  if (!password || typeof password !== 'string' || password.length === 0 || Buffer.byteLength(password, 'utf8') > 72) {
     return res.status(400).json({
       success: false,
-      message: 'Password is required.'
+      message: 'Password is required and must not exceed 72 UTF-8 bytes.'
     });
   }
 
