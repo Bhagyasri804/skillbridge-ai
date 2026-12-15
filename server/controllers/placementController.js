@@ -1,4 +1,5 @@
 import PlacementModel from '../models/placementModel.js';
+import { placementRecordError, normalizedScore } from '../utils/placementValidation.js';
 import ActivityModel from '../models/activityModel.js';
 
 const VALID_PREP_STATUS = new Set([
@@ -72,13 +73,15 @@ export const PlacementController = {
         return res.status(400).json({ success: false, message: 'Invalid preparation status.' });
       }
 
+      const error = placementRecordError({ trainingRequired, aptitudeScore, mockInterviewScore, remarks });
+      if (error) return res.status(400).json({ success: false, message: error });
       const result = PlacementModel.updateStudentPlacement({
         officerUser: req.user,
         studentId,
         preparationStatus,
         trainingRequired: Boolean(trainingRequired),
-        aptitudeScore,
-        mockInterviewScore,
+        aptitudeScore: normalizedScore(aptitudeScore),
+        mockInterviewScore: normalizedScore(mockInterviewScore),
         remarks
       });
 
