@@ -145,6 +145,34 @@ export default function AssessmentPage({
         </div>
       </div>
 
+      {/* Assessment Progress */}
+      <div className="mb-4 p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-semibold text-slate-300">
+            Assessment Progress
+          </span>
+          <span className="text-xs font-semibold text-purple-300">
+            {selectionPercentage}%
+          </span>
+        </div>
+        <div
+          className="h-2 rounded-full bg-slate-800 overflow-hidden"
+          role="progressbar"
+          aria-valuenow={selectionPercentage}
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-label="Assessment progress"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-purple-600 to-indigo-500 transition-all duration-300"
+            style={{ width: `${selectionPercentage}%` }}
+          />
+        </div>
+        <p className="mt-1.5 text-[11px] text-slate-500">
+          {selectedCount} of {AVAILABLE_SKILLS.length} skills selected
+        </p>
+      </div>
+
       {/* Preset Quick-Buttons */}
       <div className="space-y-2">
         <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -467,4 +495,5 @@ export default function AssessmentPage({
     </div>
   );
 }
+
 
