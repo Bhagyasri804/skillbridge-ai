@@ -119,11 +119,12 @@ export const authService = {
       if (response.status === 401 || response.status === 403) {
         return null;
       }
-      const data = await response.json();
-      throw new Error(data.message || 'Failed to fetch current user.');
+      const data = await readJsonResponse(response);
+      throw new Error(data?.message || 'Failed to fetch current user.');
     }
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
+    if (!data?.user) throw new Error('Session service returned an invalid response.');
     return data.user;
   },
 
