@@ -102,7 +102,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
               className="w-full sm:w-auto px-8 py-4 rounded-xl font-semibold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 flex items-center justify-center gap-2 transition-all"
             >
               <Compass className="w-4 h-4 text-purple-400" />
-              <span>Explore 6+ Career Paths</span>
+              <span>Discover Career Opportunities</span>
             </button>
           </div>
 
