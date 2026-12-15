@@ -45,10 +45,8 @@ export const mentorService = {
   getOverview: () => apiRequest('/api/mentor/overview'),
   getStudentDetail: (studentId) => apiRequest(`/api/mentor/students/${studentId}`),
   listFeedback: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/mentor/feedback${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/mentor/feedback${suffix}`);
   },
   addFeedback: (studentId, payload) =>
     apiRequest(`/api/mentor/students/${studentId}/feedback`, { method: 'POST', body: payload }),
@@ -58,10 +56,8 @@ export const mentorService = {
 
 export const recruiterService = {
   listCandidates: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/recruiter/candidates${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/recruiter/candidates${suffix}`);
   },
   getCandidateDetail: (studentId) => apiRequest(`/api/recruiter/candidates/${studentId}`),
   listShortlisted: () => apiRequest('/api/recruiter/shortlist'),
@@ -71,17 +67,13 @@ export const recruiterService = {
 
 export const placementService = {
   getOverview: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/placement/overview${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/placement/overview${suffix}`);
   },
   updateStudentPlacement: (studentId, payload) =>
     apiRequest(`/api/placement/students/${studentId}`, { method: 'PATCH', body: payload }),
   exportReportUrl: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return `/api/placement/export${qs ? `?${qs}` : ''}`;
+    const suffix = querySuffix(params);
+    return `/api/placement/export${suffix}`;
   }
 };
