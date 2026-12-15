@@ -132,7 +132,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-400">High-Affinity Pathways</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-purple-400">Popular Career Pathways</span>
             <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">Explore Career Paths Built for Your Future</h2>
           </div>
           <button
