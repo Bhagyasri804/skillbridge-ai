@@ -43,6 +43,12 @@ export default function RoadmapPage({
     phase => phase.items.length > 0 && phase.items.every(item => roadmapProgress.includes(item.id))
   ).length;
   const remainingPhaseCount = totalPhaseCount - completedPhaseCount;
+  const milestoneMessage =
+    overallPct >= 100 ? 'Roadmap Completed! Outstanding work!' :
+    overallPct >= 75 ? 'Almost There! Keep pushing!' :
+    overallPct >= 50 ? 'Halfway There! Great progress!' :
+    overallPct >= 25 ? 'Getting Started! Keep it up!' :
+    'Your learning journey starts here!';
 
   const handleToggle = (itemId, itemTitle) => {
     const isCompleted = roadmapProgress.includes(itemId);
@@ -162,7 +168,9 @@ export default function RoadmapPage({
                   <p className="text-[9px] text-slate-500">Remaining</p>
                 </div>
               </div>
-          </div>
+              <p className="text-xs font-medium text-purple-300 text-center pt-2" aria-live="polite">
+                {milestoneMessage}
+              </p>          </div>
         </div>
       </div>
 
@@ -326,6 +334,7 @@ export default function RoadmapPage({
     </div>
   );
 }
+
 
 
 
