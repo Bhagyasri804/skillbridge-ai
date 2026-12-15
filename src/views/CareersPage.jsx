@@ -50,6 +50,11 @@ export default function CareersPage({
     return matchesSearch && matchesCategory && matchesMatchAffinity;
   });
 
+  const activeFilterCount =
+    (searchQuery.trim() ? 1 : 0) +
+    (selectedCategory !== 'ALL' ? 1 : 0) +
+    (matchFilter !== 'ALL' ? 1 : 0);
+
   const handleSetTarget = (career) => {
     setTargetCareerId(career.id);
     showToast(`Set "${career.title}" as your primary target career!`, 'success');
@@ -129,9 +134,14 @@ export default function CareersPage({
 
         {/* Quick Filter Tags */}
         <div className="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/60">
-          <span>
-            Showing <strong className="text-white">{filteredCareers.length}</strong> of {recommendations.length} career pathways
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              Showing <strong className="text-white">{filteredCareers.length}</strong> of {recommendations.length} career pathways
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[11px] font-medium">
+              {activeFilterCount} active {activeFilterCount === 1 ? 'filter' : 'filters'}
+            </span>
+          </div>
           {(searchQuery || selectedCategory !== 'ALL' || matchFilter !== 'ALL') && (
             <button
               onClick={() => {
