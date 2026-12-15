@@ -41,7 +41,7 @@ export function validateRegister(req, res, next) {
 }
 
 export function validateLogin(req, res, next) {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
   if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
     return res.status(400).json({
@@ -50,10 +50,10 @@ export function validateLogin(req, res, next) {
     });
   }
 
-  if (!password || typeof password !== 'string' || password.length === 0) {
+  if (!password || typeof password !== 'string' || password.length === 0 || Buffer.byteLength(password, 'utf8') > 72) {
     return res.status(400).json({
       success: false,
-      message: 'Password is required.'
+      message: 'Password is required and must not exceed 72 UTF-8 bytes.'
     });
   }
 
