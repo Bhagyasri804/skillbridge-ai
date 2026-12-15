@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AVAILABLE_SKILLS, SKILL_CATEGORIES, SKILL_PRESETS } from '../data/skillsData';
 import { calculateRecommendations } from '../services/recommendationEngine';
 import { CheckCircle2, RotateCcw, Save, Sparkles, Filter, Check, ArrowRight, Info, Zap, X } from 'lucide-react';
@@ -23,6 +23,18 @@ export default function AssessmentPage({
   const [searchTerm, setSearchTerm] = useState('');
   const [showSelectedOnly, setShowSelectedOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState('default');
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY > 400);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Current list in format for recommendation engine
   const currentSkillsList = Object.entries(selectedMap).map(([id, level]) => ({ id, level }));
@@ -492,8 +504,22 @@ export default function AssessmentPage({
           </div>
         </div>
       </div>
+
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+          className="fixed bottom-6 right-6 z-50 px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold shadow-lg transition-all"
+        >
+          ? Top
+        </button>
+      )}
     </div>
   );
 }
+
+
+
 
 
