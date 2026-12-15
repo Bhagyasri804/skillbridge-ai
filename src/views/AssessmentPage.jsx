@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { AVAILABLE_SKILLS, SKILL_CATEGORIES, SKILL_PRESETS } from '../data/skillsData';
 import { calculateRecommendations } from '../services/recommendationEngine';
 import { CheckCircle2, RotateCcw, Save, Sparkles, Filter, Check, ArrowRight, Info, Zap, X } from 'lucide-react';
@@ -91,6 +91,13 @@ export default function AssessmentPage({
     intermediate: Object.values(selectedMap).filter(level => level === 'intermediate').length,
     advanced: Object.values(selectedMap).filter(level => level === 'advanced').length
   };
+
+  const categoryCounts = Object.values(SKILL_CATEGORIES).map(category => ({
+    category,
+    count: AVAILABLE_SKILLS.filter(
+      skill => skill.category === category && selectedMap[skill.id]
+    ).length
+  }));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -244,6 +251,25 @@ export default function AssessmentPage({
               />
             </div>
           </div>
+          <div className="space-y-3" aria-live="polite">
+            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              Selected Skills by Category
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {categoryCounts.map(({ category, count }) => (
+                <div
+                  key={category}
+                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-slate-900/70 border border-slate-800"
+                >
+                  <span className="text-xs text-slate-300">{category}</span>
+                  <span className="text-xs font-semibold text-purple-300">
+                    {count} selected
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Skills Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredSkills.map(skill => {
