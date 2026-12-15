@@ -78,12 +78,9 @@ export const authService = {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Invalid email or password.');
-    }
-
+    const data = await readJsonResponse(response);
+    if (!response.ok) throw new Error(data?.message || `Login failed (HTTP ${response.status}).`);
+    if (!data?.user) throw new Error('Login service returned an invalid response.');
     return data;
   },
 
