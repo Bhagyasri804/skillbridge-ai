@@ -78,12 +78,9 @@ export const authService = {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Invalid email or password.');
-    }
-
+    const data = await readJsonResponse(response);
+    if (!response.ok) throw new Error(data?.message || `Login failed (HTTP ${response.status}).`);
+    if (!data?.user) throw new Error('Login service returned an invalid response.');
     return data;
   },
 
@@ -99,10 +96,11 @@ export const authService = {
         },
         credentials: 'include',
       });
-      return await response.json();
-    } catch (err) {
-      console.error('Logout error:', err);
-      return { success: true };
+      const data = await readJsonResponse(response);
+      if (!response.ok || data?.success !== true) return { success: false };
+      return data;
+    } catch {
+      return { success: false };
     }
   },
 
@@ -122,11 +120,12 @@ export const authService = {
       if (response.status === 401 || response.status === 403) {
         return null;
       }
-      const data = await response.json();
-      throw new Error(data.message || 'Failed to fetch current user.');
+      const data = await readJsonResponse(response);
+      throw new Error(data?.message || 'Failed to fetch current user.');
     }
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
+    if (!data?.user) throw new Error('Session service returned an invalid response.');
     return data.user;
   },
 
