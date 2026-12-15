@@ -4,11 +4,12 @@
  */
 
 export async function apiRequest(url, options = {}) {
-  const { method = 'GET', body, headers = {} } = options;
+  const { method = 'GET', body, headers = {}, signal } = options;
 
   const config = {
     method,
     credentials: 'include',
+    signal,
     headers: {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...headers
