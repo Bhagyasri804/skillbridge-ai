@@ -83,7 +83,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
             </h1>
             <p className="max-w-2xl mx-auto text-base sm:text-xl text-slate-300 leading-relaxed font-normal">
               Connect your college learning with real-world career opportunities.
-              Evaluate your technical foundation, unlock role-match predictions, and follow step-by-step learning roadmaps.
+              Assess your skills, discover suitable roles, and follow guided learning roadmaps.
             </p>
           </div>
 
