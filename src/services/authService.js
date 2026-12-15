@@ -96,10 +96,11 @@ export const authService = {
         },
         credentials: 'include',
       });
-      return await response.json();
-    } catch (err) {
-      console.error('Logout error:', err);
-      return { success: true };
+      const data = await readJsonResponse(response);
+      if (!response.ok || data?.success !== true) return { success: false };
+      return data;
+    } catch {
+      return { success: false };
     }
   },
 
