@@ -203,7 +203,7 @@ export default function RoadmapPage({
                     <span className="text-xs font-mono font-semibold text-purple-300">
                       {phaseCompleted}/{phaseItems.length}
                     </span>
-                    <span className="text-xs text-slate-500 ml-1">done</span>
+                    <span className="text-xs text-slate-500 ml-1">milestones completed</span>
                     <span className="text-[10px] font-bold text-purple-300 ml-1">
                       ({phasePct}%)
                     </span>
@@ -334,6 +334,7 @@ export default function RoadmapPage({
     </div>
   );
 }
+
 
 
 
