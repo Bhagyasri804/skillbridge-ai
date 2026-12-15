@@ -193,7 +193,18 @@ export default function RoadmapPage({
                     0{pIdx + 1}
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">{phase.name}</h3>
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+  {phase.name}
+  {phaseItems.length > 0 && phaseCompleted === phaseItems.length && (
+    <span
+      className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-xs"
+      title="Phase completed"
+      aria-label="Phase completed"
+    >
+      ✓
+    </span>
+  )}
+</h3>
                     <p className="text-xs text-slate-400 mt-0.5">{phase.summary}</p>
                   </div>
                 </div>
@@ -334,6 +345,7 @@ export default function RoadmapPage({
     </div>
   );
 }
+
 
 
 
