@@ -1,5 +1,6 @@
 import StudentModel from '../models/studentModel.js';
 import ActivityModel from '../models/activityModel.js';
+import { profileError } from '../utils/studentValidation.js';
 import { CAREER_MAP } from '../utils/careerEngine.js';
 
 export const StudentController = {
@@ -14,6 +15,8 @@ export const StudentController = {
   },
 
   updateProfile(req, res) {
+    const error = profileError(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
     try {
       const {
         name,
