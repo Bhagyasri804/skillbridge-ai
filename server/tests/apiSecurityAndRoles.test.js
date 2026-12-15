@@ -174,7 +174,7 @@ test('Multi-role authentication, authorization, privacy, and dashboard API suite
     });
     assert.equal(invalid.status, 400);
     assert.match(invalid.headers.get('content-type'), /application\/json/i);
-    assert.match(invalid.data.message, /at least 2 characters/i);
+    assert.match(invalid.data.message, /2 to 120 characters/i);
 
     const malformed = await fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST',
