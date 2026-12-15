@@ -17,3 +17,9 @@ export function enforceMutationOrigin(allowedOrigin) {
     next();
   };
 }
+
+export function requestIdentity(req, res, next) {
+  req.requestId = randomUUID();
+  res.setHeader('X-Request-Id', req.requestId);
+  next();
+}
