@@ -23,6 +23,14 @@ const DEFAULT_INITIAL_SKILLS = [
   { id: 'problem_solving', level: 'beginner' }
 ];
 
+function validSkills(value) {
+  return Array.isArray(value) && value.every(skill => skill && typeof skill.id === 'string' && ['beginner', 'intermediate', 'advanced'].includes(skill.level));
+}
+
+function starterSkills() {
+  return DEFAULT_INITIAL_SKILLS.map(skill => ({ ...skill }));
+}
+
 export const storageService = {
   // User Skills
   getUserSkills() {
@@ -31,12 +39,13 @@ export const storageService = {
       if (!data) {
         // Save initial default and return
         this.saveUserSkills(DEFAULT_INITIAL_SKILLS);
-        return DEFAULT_INITIAL_SKILLS;
+        return starterSkills();
       }
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return validSkills(parsed) ? parsed : starterSkills();
     } catch (e) {
       console.error('Failed to load user skills from LocalStorage', e);
-      return DEFAULT_INITIAL_SKILLS;
+      return starterSkills();
     }
   },
 
@@ -69,7 +78,9 @@ export const storageService = {
   getRoadmapProgress() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.ROADMAP_PROGRESS);
-      return data ? JSON.parse(data) : ['fe-html-semantics'];
+      if (!data) return ['fe-html-semantics'];
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? [...new Set(parsed.filter(id => typeof id === 'string' && id.length > 0))] : ['fe-html-semantics'];
     } catch (e) {
       return ['fe-html-semantics'];
     }
@@ -96,9 +107,16 @@ export const storageService = {
   getUserProfile() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.USER_PROFILE);
-      return data ? JSON.parse(data) : DEFAULT_PROFILE;
+      const parsed = data ? JSON.parse(data) : null;
+      const profile = { ...DEFAULT_PROFILE };
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        for (const field of Object.keys(profile)) {
+          if (typeof parsed[field] === 'string') profile[field] = parsed[field];
+        }
+      }
+      return profile;
     } catch (e) {
-      return DEFAULT_PROFILE;
+      return { ...DEFAULT_PROFILE };
     }
   },
 
