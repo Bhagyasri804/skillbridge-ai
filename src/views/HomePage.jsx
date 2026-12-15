@@ -76,7 +76,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
           {/* Main Headline */}
           <div className="space-y-4">
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.1]">
-              Build Your Skills.{' '}
+              Develop Your Skills.{' '}
               <span className="bg-gradient-to-r from-purple-400 via-indigo-300 to-violet-400 bg-clip-text text-transparent">
                 Shape Your Future.
               </span>
