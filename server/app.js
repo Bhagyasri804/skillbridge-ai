@@ -11,6 +11,7 @@ import mentorRoutes from './routes/mentorRoutes.js';
 import recruiterRoutes from './routes/recruiterRoutes.js';
 import placementRoutes from './routes/placementRoutes.js';
 import { runMigrations } from './db/migrate.js';
+import { securityHeaders, enforceMutationOrigin, requestIdentity } from './middleware/requestProtection.js';
 import { getJwtSecret } from './utils/authConfig.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -28,6 +29,9 @@ export function createApp() {
   const app = express();
   const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
+  app.disable('x-powered-by');
+  app.use(requestIdentity);
+  app.use(securityHeaders);
   app.use(cors({
     origin: CLIENT_URL,
     credentials: true,
@@ -35,7 +39,8 @@ export function createApp() {
     allowedHeaders: ['Content-Type', 'Authorization']
   }));
 
-  app.use(express.json());
+  app.use(enforceMutationOrigin(CLIENT_URL));
+  app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
 
@@ -75,6 +80,7 @@ export function createApp() {
     }
 
     console.error('Unhandled server error:', {
+      requestId: req.requestId,
       name: err.name,
       code: err.code,
       type: err.type
@@ -85,11 +91,12 @@ export function createApp() {
       : 500;
     const message = err.type === 'entity.parse.failed'
       ? 'Request body contains invalid JSON.'
-      : 'Internal server error occurred.';
+      : status === 413 ? 'Request body is too large.' : 'Internal server error occurred.';
 
     return res.status(status).json({
       success: false,
-      message
+      message,
+      requestId: req.requestId
     });
   });
 
