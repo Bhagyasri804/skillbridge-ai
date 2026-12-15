@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { LEARNING_ROADMAPS } from '../data/roadmapsData';
 import { CAREER_ROLES } from '../data/careersData';
 import ProgressBar from '../components/ProgressBar';
@@ -27,6 +27,7 @@ export default function RoadmapPage({
   showToast
 }) {
   const [selectedCareerId, setSelectedCareerId] = useState(targetCareerId || 'frontend-developer');
+  const [collapsedPhases, setCollapsedPhases] = useState([]);
 
   // Selected roadmap definition
   const roadmap = LEARNING_ROADMAPS[selectedCareerId] || LEARNING_ROADMAPS['frontend-developer'];
@@ -176,6 +177,10 @@ export default function RoadmapPage({
 
       {/* Sequential Phases */}
       <div className="space-y-8">
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={() => setCollapsedPhases([])} className="px-4 py-2 rounded-lg text-xs font-semibold bg-purple-600/20 text-purple-300 hover:bg-purple-600/30 transition-colors">Expand All</button>
+        <button type="button" onClick={() => setCollapsedPhases(roadmap.phases.map(phase => phase.id))} className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">Collapse All</button>
+      </div>
         {roadmap.phases.map((phase, pIdx) => {
           const phaseItems = phase.items;
           const phaseCompleted = phaseItems.filter(i => roadmapProgress.includes(i.id)).length;
@@ -189,6 +194,9 @@ export default function RoadmapPage({
               {/* Phase Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
                 <div className="flex items-center gap-3">
+                  <button type="button" onClick={() => setCollapsedPhases(current => current.includes(phase.id) ? current.filter(id => id !== phase.id) : [...current, phase.id])} aria-expanded={!collapsedPhases.includes(phase.id)} aria-label={collapsedPhases.includes(phase.id) ? `Expand ${phase.name}` : `Collapse ${phase.name}`} className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+              {collapsedPhases.includes(phase.id) ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+            </button>
                   <div className="w-9 h-9 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center font-mono font-bold text-purple-300 text-sm">
                     0{pIdx + 1}
                   </div>
@@ -238,8 +246,10 @@ export default function RoadmapPage({
                 </div>
               </div>
 
-              {/* Items in this Phase */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {!collapsedPhases.includes(phase.id) && (
+              <>
+                {/* Items in this Phase */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {phaseItems.map((item) => {
                   const isChecked = roadmapProgress.includes(item.id);
 
@@ -322,7 +332,9 @@ export default function RoadmapPage({
                     </div>
                   );
                 })}
-              </div>
+                </div>
+              </>
+              )}
             </div>
           );
         })}
