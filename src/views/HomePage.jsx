@@ -20,7 +20,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
     {
       icon: Brain,
       title: 'Smart Skill Assessment',
-      description: 'Self-evaluate your core coding languages, modern frontend/backend frameworks, and problem-solving prowess.',
+      description: 'Assess your programming skills, technical knowledge, and problem-solving abilities.',
       action: 'Take Assessment',
       page: 'assessment',
       tag: 'Interactive'
