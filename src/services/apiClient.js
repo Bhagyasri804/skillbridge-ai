@@ -21,12 +21,18 @@ export async function apiRequest(url, options = {}) {
   }
 
   const response = await fetch(url, config);
-  const contentType = response.headers.get('content-type') || '';
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  if (response.status === 204 || response.status === 205) return null;
 
-  if (contentType.includes('application/json')) {
-    const data = await response.json();
+  if (contentType.includes('application/json') || contentType.includes('+json')) {
+    let data;
+    try { data = await response.json(); } catch {
+      const err = new Error('Server returned invalid JSON.');
+      err.status = response.status;
+      throw err;
+    }
     if (!response.ok) {
-      const err = new Error(data.message || `Request failed with status ${response.status}`);
+      const err = new Error(data?.message || `Request failed with status ${response.status}`);
       err.status = response.status;
       throw err;
     }
