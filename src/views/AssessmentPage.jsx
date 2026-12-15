@@ -21,6 +21,7 @@ export default function AssessmentPage({
 
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [showSelectedOnly, setShowSelectedOnly] = useState(false);
 
   // Current list in format for recommendation engine
   const currentSkillsList = Object.entries(selectedMap).map(([id, level]) => ({ id, level }));
@@ -79,7 +80,8 @@ export default function AssessmentPage({
     const matchesCategory = activeCategory === 'ALL' || skill.category === activeCategory;
     const matchesSearch = skill.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           skill.description.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
+    const matchesSelection = !showSelectedOnly || Boolean(selectedMap[skill.id]);
+    return matchesCategory && matchesSearch && matchesSelection;
   });
 
   const selectedCount = Object.keys(selectedMap).length;
@@ -215,6 +217,18 @@ export default function AssessmentPage({
                 </button>
               )}
             </div>
+            <button
+              type="button"
+              onClick={() => setShowSelectedOnly(prev => !prev)}
+              aria-pressed={showSelectedOnly}
+              className={`px-3 py-2 rounded-xl border text-xs font-medium whitespace-nowrap transition-colors ${
+                showSelectedOnly
+                  ? 'bg-purple-600/20 border-purple-500 text-purple-300'
+                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              {showSelectedOnly ? 'Show All Skills' : 'Show Selected Only'}
+            </button>
           </div>
 
           <p className="text-xs text-slate-400" aria-live="polite">
