@@ -78,7 +78,9 @@ export const storageService = {
   getRoadmapProgress() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.ROADMAP_PROGRESS);
-      return data ? JSON.parse(data) : ['fe-html-semantics'];
+      if (!data) return ['fe-html-semantics'];
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? [...new Set(parsed.filter(id => typeof id === 'string' && id.length > 0))] : ['fe-html-semantics'];
     } catch (e) {
       return ['fe-html-semantics'];
     }
