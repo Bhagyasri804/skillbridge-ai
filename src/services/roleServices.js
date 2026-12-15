@@ -1,5 +1,6 @@
 
-import { apiRequest } from './apiClient';
+import { apiRequest } from './apiClient.js';
+import { querySuffix } from './queryParams.js';
 
 export const studentService = {
   getDashboardData: () => apiRequest('/api/student/dashboard-data'),
@@ -15,76 +16,64 @@ export const adminService = {
   getOverview: () => apiRequest('/api/admin/overview'),
 
   listUsers: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/admin/users${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/admin/users${suffix}`);
   },
 
   listUsersPage: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/admin/users/paginated${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/admin/users/paginated${suffix}`);
   },
 
   createUser: (payload) => apiRequest('/api/admin/users', { method: 'POST', body: payload }),
   updateUserRole: (userId, payload) =>
-    apiRequest(`/api/admin/users/${userId}/role`, { method: 'PATCH', body: payload }),
+    apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/role`, { method: 'PATCH', body: payload }),
   updateUserStatus: (userId, isActive) =>
-    apiRequest(`/api/admin/users/${userId}/status`, { method: 'PATCH', body: { isActive } }),
+    apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/status`, { method: 'PATCH', body: { isActive } }),
   listAssignments: () => apiRequest('/api/admin/assignments'),
   createAssignment: (payload) => apiRequest('/api/admin/assignments', { method: 'POST', body: payload }),
-  removeAssignment: (id) => apiRequest(`/api/admin/assignments/${id}`, { method: 'DELETE' }),
+  removeAssignment: (id) => apiRequest(`/api/admin/assignments/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   listInstitutions: () => apiRequest('/api/admin/institutions'),
   createInstitution: (payload) => apiRequest('/api/admin/institutions', { method: 'POST', body: payload }),
   createDepartment: (instId, payload) =>
-    apiRequest(`/api/admin/institutions/${instId}/departments`, { method: 'POST', body: payload }),
+    apiRequest(`/api/admin/institutions/${encodeURIComponent(instId)}/departments`, { method: 'POST', body: payload }),
   listInvitations: () => apiRequest('/api/admin/invitations'),
   createInvitation: (payload) => apiRequest('/api/admin/invitations', { method: 'POST', body: payload })
 };
 
 export const mentorService = {
   getOverview: () => apiRequest('/api/mentor/overview'),
-  getStudentDetail: (studentId) => apiRequest(`/api/mentor/students/${studentId}`),
+  getStudentDetail: (studentId) => apiRequest(`/api/mentor/students/${encodeURIComponent(studentId)}`),
   listFeedback: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/mentor/feedback${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/mentor/feedback${suffix}`);
   },
   addFeedback: (studentId, payload) =>
-    apiRequest(`/api/mentor/students/${studentId}/feedback`, { method: 'POST', body: payload }),
+    apiRequest(`/api/mentor/students/${encodeURIComponent(studentId)}/feedback`, { method: 'POST', body: payload }),
   updateFeedback: (feedbackId, payload) =>
-    apiRequest(`/api/mentor/feedback/${feedbackId}`, { method: 'PATCH', body: payload })
+    apiRequest(`/api/mentor/feedback/${encodeURIComponent(feedbackId)}`, { method: 'PATCH', body: payload })
 };
 
 export const recruiterService = {
   listCandidates: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/recruiter/candidates${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/recruiter/candidates${suffix}`);
   },
-  getCandidateDetail: (studentId) => apiRequest(`/api/recruiter/candidates/${studentId}`),
+  getCandidateDetail: (studentId) => apiRequest(`/api/recruiter/candidates/${encodeURIComponent(studentId)}`),
   listShortlisted: () => apiRequest('/api/recruiter/shortlist'),
   upsertShortlist: (payload) => apiRequest('/api/recruiter/shortlist', { method: 'POST', body: payload }),
-  removeShortlist: (studentId) => apiRequest(`/api/recruiter/shortlist/${studentId}`, { method: 'DELETE' })
+  removeShortlist: (studentId) => apiRequest(`/api/recruiter/shortlist/${encodeURIComponent(studentId)}`, { method: 'DELETE' })
 };
 
 export const placementService = {
   getOverview: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return apiRequest(`/api/placement/overview${qs ? `?${qs}` : ''}`);
+    const suffix = querySuffix(params);
+    return apiRequest(`/api/placement/overview${suffix}`);
   },
   updateStudentPlacement: (studentId, payload) =>
-    apiRequest(`/api/placement/students/${studentId}`, { method: 'PATCH', body: payload }),
+    apiRequest(`/api/placement/students/${encodeURIComponent(studentId)}`, { method: 'PATCH', body: payload }),
   exportReportUrl: (params = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-    ).toString();
-    return `/api/placement/export${qs ? `?${qs}` : ''}`;
+    const suffix = querySuffix(params);
+    return `/api/placement/export${suffix}`;
   }
 };
