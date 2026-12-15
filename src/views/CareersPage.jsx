@@ -168,6 +168,20 @@ export default function CareersPage({
         </div>
       </div>
 
+      {filteredCareers.length === 0 && (
+        <div className="text-center py-16 px-6 rounded-3xl border border-slate-800 bg-slate-900/50">
+          <Search className="w-10 h-10 text-slate-500 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-white mb-2">No career pathways found</h3>
+          <p className="text-sm text-slate-400 mb-5">Try changing your search or adjusting the selected filters.</p>
+          <button
+            onClick={() => { setSearchQuery(''); setSelectedCategory('ALL'); setMatchFilter('ALL'); }}
+            className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
+          >
+            Clear Filters
+          </button>
+        </div>
+      )}
+
       {/* Careers Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredCareers.map((career) => {
