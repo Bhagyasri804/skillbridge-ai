@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { AVAILABLE_SKILLS, SKILL_CATEGORIES, SKILL_PRESETS } from '../data/skillsData';
 import { calculateRecommendations } from '../services/recommendationEngine';
 import { CheckCircle2, RotateCcw, Save, Sparkles, Filter, Check, ArrowRight, Info, Zap, X } from 'lucide-react';
@@ -149,6 +149,7 @@ export default function AssessmentPage({
 
           <button
             onClick={handleSave}
+            disabled={selectedCount === 0}
             className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-lg shadow-purple-900/30 flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <Save className="w-4 h-4" />
@@ -484,6 +485,7 @@ export default function AssessmentPage({
             <div className="pt-2 border-t border-slate-800 space-y-3">
               <button
                 onClick={handleSave}
+                disabled={selectedCount === 0}
                 className="w-full py-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-md shadow-purple-900/40 flex items-center justify-center gap-2 transition-transform active:scale-95"
               >
                 <Save className="w-4 h-4" />
@@ -518,6 +520,8 @@ export default function AssessmentPage({
     </div>
   );
 }
+
+
 
 
 
