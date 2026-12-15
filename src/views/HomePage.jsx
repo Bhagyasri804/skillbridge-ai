@@ -93,7 +93,7 @@ export default function HomePage({ onNavigate, userSkillsCount = 0 }) {
               onClick={() => onNavigate('assessment')}
               className="w-full sm:w-auto px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-xl shadow-purple-900/40 border border-purple-400/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
-              <span>Get Started Free</span>
+              <span>Start Your Skill Journey</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
