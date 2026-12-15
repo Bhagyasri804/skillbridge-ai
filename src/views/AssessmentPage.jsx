@@ -83,6 +83,11 @@ export default function AssessmentPage({
   });
 
   const selectedCount = Object.keys(selectedMap).length;
+  const levelCounts = {
+    beginner: Object.values(selectedMap).filter(level => level === 'beginner').length,
+    intermediate: Object.values(selectedMap).filter(level => level === 'intermediate').length,
+    advanced: Object.values(selectedMap).filter(level => level === 'advanced').length
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -206,6 +211,17 @@ export default function AssessmentPage({
             Showing <span className="font-semibold text-purple-400">{filteredSkills.length}</span> of {AVAILABLE_SKILLS.length} skills
           </p>
 
+          <div className="flex flex-wrap gap-3" aria-live="polite">
+            <span className="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+              Beginner: <strong>{levelCounts.beginner}</strong>
+            </span>
+            <span className="px-3 py-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300">
+              Intermediate: <strong>{levelCounts.intermediate}</strong>
+            </span>
+            <span className="px-3 py-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-xs text-purple-300">
+              Advanced: <strong>{levelCounts.advanced}</strong>
+            </span>
+          </div>
           {/* Skills Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredSkills.map(skill => {
