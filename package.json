@@ -10,6 +10,7 @@
     "migrate": "npm --prefix server run migrate",
     "build": "vite build",
     "test": "node --test src/services/*.test.js",
+    "check": "node scripts/check-syntax.js",
     "preview": "vite preview"
   },
   "devDependencies": {
