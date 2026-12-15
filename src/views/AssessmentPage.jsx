@@ -23,6 +23,7 @@ export default function AssessmentPage({
   const [searchTerm, setSearchTerm] = useState('');
   const [showSelectedOnly, setShowSelectedOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState('default');
+  const clearSearch = () => setSearchTerm('');
 
   // Current list in format for recommendation engine
   const currentSkillsList = Object.entries(selectedMap).map(([id, level]) => ({ id, level }));
@@ -216,7 +217,7 @@ export default function AssessmentPage({
               {searchTerm && (
                 <button
                   type="button"
-                  onClick={() => setSearchTerm('')}
+                  onClick={clearSearch}
                   aria-label="Clear skill search"
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white transition-colors"
                 >
@@ -234,7 +235,7 @@ export default function AssessmentPage({
                   : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              {showSelectedOnly ? 'Show All Skills' : 'Show Selected Only'}
+              {showSelectedOnly ? Show All Skills () : Show Selected Only ()}
             </button>
           </div>
 
@@ -467,4 +468,7 @@ export default function AssessmentPage({
     </div>
   );
 }
+
+
+
 
