@@ -1,3 +1,9 @@
+import { CAREER_ROLES } from '../data/careersData.js';
+import { AVAILABLE_SKILLS } from '../data/skillsData.js';
+
+const careerIds = new Set(CAREER_ROLES.map(role => role.id));
+const skillIds = new Set(AVAILABLE_SKILLS.map(skill => skill.id));
+
 const STORAGE_KEYS = {
   USER_SKILLS: 'skillbridge_user_skills',
   TARGET_CAREER: 'skillbridge_target_career',
@@ -24,7 +30,11 @@ const DEFAULT_INITIAL_SKILLS = [
 ];
 
 function validSkills(value) {
-  return Array.isArray(value) && value.every(skill => skill && typeof skill.id === 'string' && ['beginner', 'intermediate', 'advanced'].includes(skill.level));
+  return Array.isArray(value) && value.every(skill => skill && skillIds.has(skill.id) && ['beginner', 'intermediate', 'advanced'].includes(skill.level));
+}
+
+function normalizeProgress(value) {
+  return [...new Set(value.filter(id => typeof id === 'string' && id.trim().length > 0 && id.length <= 128))];
 }
 
 function starterSkills() {
@@ -42,7 +52,7 @@ export const storageService = {
         return starterSkills();
       }
       const parsed = JSON.parse(data);
-      return validSkills(parsed) ? parsed : starterSkills();
+      return validSkills(parsed) ? [...new Map(parsed.map(skill => [skill.id, { id: skill.id, level: skill.level }])).values()] : starterSkills();
     } catch (e) {
       console.error('Failed to load user skills from LocalStorage', e);
       return starterSkills();
@@ -51,7 +61,9 @@ export const storageService = {
 
   saveUserSkills(skills) {
     try {
-      localStorage.setItem(STORAGE_KEYS.USER_SKILLS, JSON.stringify(skills));
+      if (!validSkills(skills)) return false;
+      localStorage.setItem(STORAGE_KEYS.USER_SKILLS, JSON.stringify([...new Map(skills.map(skill => [skill.id, { id: skill.id, level: skill.level }])).values()]));
+      return true;
     } catch (e) {
       console.error('Failed to save user skills to LocalStorage', e);
     }
@@ -60,7 +72,8 @@ export const storageService = {
   // Target Career
   getTargetCareer() {
     try {
-      return localStorage.getItem(STORAGE_KEYS.TARGET_CAREER) || 'frontend-developer';
+      const career = localStorage.getItem(STORAGE_KEYS.TARGET_CAREER);
+      return careerIds.has(career) ? career : 'frontend-developer';
     } catch (e) {
       return 'frontend-developer';
     }
@@ -68,7 +81,9 @@ export const storageService = {
 
   saveTargetCareer(careerId) {
     try {
+      if (!careerIds.has(careerId)) return false;
       localStorage.setItem(STORAGE_KEYS.TARGET_CAREER, careerId);
+      return true;
     } catch (e) {
       console.error('Failed to save target career to LocalStorage', e);
     }
@@ -80,7 +95,7 @@ export const storageService = {
       const data = localStorage.getItem(STORAGE_KEYS.ROADMAP_PROGRESS);
       if (!data) return ['fe-html-semantics'];
       const parsed = JSON.parse(data);
-      return Array.isArray(parsed) ? [...new Set(parsed.filter(id => typeof id === 'string' && id.length > 0))] : ['fe-html-semantics'];
+      return Array.isArray(parsed) ? normalizeProgress(parsed) : ['fe-html-semantics'];
     } catch (e) {
       return ['fe-html-semantics'];
     }
@@ -88,7 +103,9 @@ export const storageService = {
 
   saveRoadmapProgress(completedItemIds) {
     try {
-      localStorage.setItem(STORAGE_KEYS.ROADMAP_PROGRESS, JSON.stringify(completedItemIds));
+      if (!Array.isArray(completedItemIds)) return false;
+      localStorage.setItem(STORAGE_KEYS.ROADMAP_PROGRESS, JSON.stringify(normalizeProgress(completedItemIds)));
+      return true;
     } catch (e) {
       console.error('Failed to save roadmap progress to LocalStorage', e);
     }
@@ -96,6 +113,7 @@ export const storageService = {
 
   toggleRoadmapItem(itemId) {
     const current = this.getRoadmapProgress();
+    if (normalizeProgress([itemId]).length === 0) return current;
     const updated = current.includes(itemId)
       ? current.filter(id => id !== itemId)
       : [...current, itemId];
