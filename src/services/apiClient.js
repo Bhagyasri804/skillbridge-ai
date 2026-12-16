@@ -3,6 +3,8 @@
  * Always sends credentials ('include') for HTTP-only JWT cookie authentication.
  */
 
+import { requestDeadline } from './requestDeadline.js';
+
 export class ApiError extends Error {
   constructor(message, response = null, cause = undefined) {
     super(message, { cause });
@@ -15,6 +17,16 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest(url, options = {}) {
+  const deadline = requestDeadline(options.signal, options.timeoutMs);
+  try {
+    return await performRequest(url, { ...options, signal: deadline.signal });
+  } catch (error) {
+    if (deadline.timedOut()) throw new ApiError('Request timed out. Please try again.', null, error);
+    throw error;
+  } finally { deadline.dispose(); }
+}
+
+async function performRequest(url, options) {
   const { method = 'GET', body, headers = {}, signal } = options;
 
   const config = {
