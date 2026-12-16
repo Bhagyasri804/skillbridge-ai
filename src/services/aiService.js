@@ -1,4 +1,4 @@
-import { calculateRecommendations, analyzeSkillGap } from './recommendationEngine';
+import { analyzeSkillGap } from './recommendationEngine.js';
 
 /**
  * Service to generate AI Career Insights.
@@ -13,10 +13,6 @@ export const aiService = {
    * @returns {Promise<Object>} Structured AI recommendation insight
    */
   async generateCareerAdvice(userSkills, targetCareerId, apiKey = null) {
-    // Simulate brief network latency for realistic feel
-    await new Promise(resolve => setTimeout(resolve, 600));
-
-    const recommendations = calculateRecommendations(userSkills);
     const gapAnalysis = analyzeSkillGap(targetCareerId, userSkills);
     const target = gapAnalysis.career;
 
