@@ -21,9 +21,9 @@ export const aiService = {
 
     // Realistic, intelligent dynamic mock synthesis
     const mockInsight = {
-      model: 'SkillBridge-Reasoning-v1 (Ready for Gemini/OpenAI API)',
-      timestamp: new Date().toLocaleTimeString(),
-      summary: `Based on your technical footprint in [${skillNames || 'None yet'}], you have a solid trajectory toward ${target.title}. You currently meet ${target.matchPercentage}% of industry requirements for entry-level positions.`,
+      model: 'SkillBridge local skill analysis',
+      timestamp: new Date().toISOString(),
+      summary: `Based on your technical footprint in [${skillNames || 'None yet'}], you have a solid trajectory toward ${target.title}. Your current catalog-based skill match is ${target.matchPercentage}%; this is not a hiring probability.`,
       strengths: userSkills.length > 0
         ? `Strong foundational grasp in ${userSkills.slice(0, 3).map(s => s.id).join(', ')}, demonstrating modern developer aptitude.`
         : 'Starting fresh gives you the agility to pick high-demand modern stacks without legacy tech debt.',
