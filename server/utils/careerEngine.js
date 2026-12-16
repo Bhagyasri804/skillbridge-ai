@@ -1,3 +1,4 @@
+import { normalizeSkillRecords } from '../../src/services/skillRecords.js';
 /**
  * Career & Skill Calculation Engine (Server-side)
  * Mirrors the domain catalog and scoring algorithms used on the frontend
@@ -83,7 +84,8 @@ const LEVEL_MULTIPLIERS = {
 
 export function calculateRecommendations(userSkills = []) {
   const skillMap = new Map();
-  userSkills.forEach((s) => skillMap.set(s.id || s.skill_id, s.level || 'intermediate'));
+  userSkills = normalizeSkillRecords(userSkills);
+  userSkills.forEach(s => skillMap.set(s.id, s.level));
 
   return CAREERS_CATALOG.map((role) => {
     let requiredScore = 0;
@@ -190,6 +192,7 @@ export function analyzeSkillGap(careerId, userSkills = []) {
 }
 
 export function calculateJobReadinessScore(userSkills = [], completedRoadmapCount = 0) {
+  userSkills = normalizeSkillRecords(userSkills);
   if (userSkills.length === 0) return 10;
 
   const recommendations = calculateRecommendations(userSkills);
@@ -205,7 +208,8 @@ export function calculateJobReadinessScore(userSkills = [], completedRoadmapCoun
 
 export function calculateSkillFilterMatch(userSkills = [], requiredFilterSkills = []) {
   if (!requiredFilterSkills || requiredFilterSkills.length === 0) return null;
-  const skillMap = new Map(userSkills.map((s) => [s.id || s.skill_id, s.level || 'intermediate']));
+  requiredFilterSkills = [...new Set(requiredFilterSkills)];
+  const skillMap = new Map(normalizeSkillRecords(userSkills).map(s => [s.id, s.level]));
   let score = 0;
   requiredFilterSkills.forEach((reqId) => {
     if (skillMap.has(reqId)) {

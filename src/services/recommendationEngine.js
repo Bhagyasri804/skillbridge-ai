@@ -1,3 +1,4 @@
+import { normalizeSkillRecords } from './skillRecords.js';
 import { CAREER_ROLES } from '../data/careersData.js';
 import { AVAILABLE_SKILLS } from '../data/skillsData.js';
 
@@ -14,7 +15,8 @@ const LEVEL_MULTIPLIERS = {
  */
 export function calculateRecommendations(userSkills = []) {
   const skillMap = new Map();
-  userSkills.forEach(s => skillMap.set(s.id, s.level || 'intermediate'));
+  userSkills = normalizeSkillRecords(userSkills);
+  userSkills.forEach(s => skillMap.set(s.id, s.level));
 
   return CAREER_ROLES.map(role => {
     // Required skills calculation
@@ -165,6 +167,7 @@ export function analyzeSkillGap(careerId, userSkills = []) {
  * based on highest matched career, skill diversity, and roadmap progress.
  */
 export function calculateJobReadinessScore(userSkills = [], completedRoadmapCount = 0) {
+  userSkills = normalizeSkillRecords(userSkills);
   if (userSkills.length === 0) return 10;
 
   const recommendations = calculateRecommendations(userSkills);
