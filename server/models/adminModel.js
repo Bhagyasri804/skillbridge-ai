@@ -1,4 +1,4 @@
-import { safeSortColumn } from '../utils/adminQuery.js';
+import { safeSortColumn, literalSearchPattern } from '../utils/adminQuery.js';
 
 import crypto from 'crypto';
 import db from '../db/connection.js';
@@ -145,8 +145,8 @@ export const AdminModel = {
     const params = [];
 
     if (search && search.trim()) {
-      const like = `%${search.trim().toLowerCase()}%`;
-      conditions.push('(LOWER(u.name) LIKE ? OR LOWER(u.email) LIKE ?)');
+      const like = literalSearchPattern(search);
+      conditions.push("(LOWER(u.name) LIKE ? ESCAPE '!' OR LOWER(u.email) LIKE ? ESCAPE '!')");
       params.push(like, like);
     }
 
@@ -185,7 +185,7 @@ export const AdminModel = {
       LEFT JOIN institutions i ON i.id = u.institution_id
       LEFT JOIN departments d ON d.id = u.department_id
       ${whereClause}
-      ORDER BY ${safeSortCol} ${safeOrder}
+      ORDER BY ${safeSortCol} ${safeOrder}, u.id ASC
     `).all(...params);
 
     return rows.map((r) => ({ ...r, is_active: Boolean(r.is_active) }));
@@ -205,8 +205,8 @@ export const AdminModel = {
     const params = [];
 
     if (search && search.trim()) {
-      const like = `%${search.trim().toLowerCase()}%`;
-      conditions.push('(LOWER(u.name) LIKE ? OR LOWER(u.email) LIKE ?)');
+      const like = literalSearchPattern(search);
+      conditions.push("(LOWER(u.name) LIKE ? ESCAPE '!' OR LOWER(u.email) LIKE ? ESCAPE '!')");
       params.push(like, like);
     }
 
