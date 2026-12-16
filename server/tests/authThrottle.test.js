@@ -21,3 +21,12 @@ test('middleware sends retry guidance when exhausted', () => {
   guard({ip:'a'}, res, () => calls++);
   assert.equal(calls, 1); assert.equal(status, 429); assert.equal(headers['Retry-After'], '1');
 });
+
+test('capacity retry follows earliest expiration and rejects invalid settings', () => {
+  let time = 0;
+  assert.throws(() => createAttemptWindow({limit:0,windowMs:1000}), RangeError);
+  const consume = createAttemptWindow({limit:1,windowMs:10000,maxKeys:2,now:()=>time});
+  consume('a'); time=5000; consume('b'); time=9000;
+  assert.equal(consume('c').retryAfter, 1);
+  time=10000; assert.equal(consume('c').allowed,true);
+});
