@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { roadmapMetrics } from '../../src/services/roadmapMetrics.js';
 import db from '../db/connection.js';
 import {
   analyzeSkillGap,
@@ -234,11 +235,9 @@ export const MentorModel = {
         highPriorityCount++;
       }
 
-      const totalCareerCheckpoints = careerMeta?.roadmapItemCount || 6;
-      const roadmapCompletionPct = Math.min(
-        100,
-        Math.round((roadmapItems.length / totalCareerCheckpoints) * 100)
-      );
+      const metrics = roadmapMetrics(targetCareerId, roadmapItems);
+      const totalCareerCheckpoints = metrics.totalCount;
+      const roadmapCompletionPct = metrics.completionPct;
       roadmapPctSum += roadmapCompletionPct;
 
       const previousAssessment = assessments[1] || null;
@@ -270,7 +269,7 @@ export const MentorModel = {
         missingRequiredSkills: gap.skillsToLearn
           .filter((s) => s.isRequired)
           .map((s) => s.name),
-        roadmapCompletedCount: roadmapItems.length,
+        roadmapCompletedCount: metrics.completedCount,
         roadmapTotalCount: totalCareerCheckpoints,
         roadmapCompletionPct,
         assessmentsCount: assessments.length,
@@ -362,9 +361,7 @@ export const MentorModel = {
 
     const targetCareerId = student.target_career_id || 'frontend-developer';
     const careerMeta = CAREER_MAP.get(targetCareerId);
-    const totalCount = careerMeta?.roadmapItemCount || 6;
-    const completedCount = roadmapProgress.length;
-    const completionPct = Math.min(100, Math.round((completedCount / totalCount) * 100));
+    const { totalCount, completedCount, completionPct } = roadmapMetrics(targetCareerId, roadmapProgress);
 
     const recommendations = calculateRecommendations(skills);
     const skillGap = analyzeSkillGap(targetCareerId, skills);
