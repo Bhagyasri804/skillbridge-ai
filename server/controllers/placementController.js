@@ -172,6 +172,7 @@ export const PlacementController = {
       const csvContent = lines.join('\r\n');
       const safeInstCode = (overview.institution.code || 'institution').replace(/[^a-zA-Z0-9_-]/g, '_');
 
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader(
         'Content-Disposition',
