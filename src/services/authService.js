@@ -75,7 +75,8 @@ export const authService = {
       payload.role = role;
     }
 
-    const response = await fetch(`${API_BASE}/login`, {
+    let response;
+    try { response = await fetch(`${API_BASE}/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -84,6 +85,9 @@ export const authService = {
       body: JSON.stringify(payload),
     });
 
+    } catch (error) {
+      throw new Error('Unable to connect to the login service.', { cause: error });
+    }
     const data = await readJsonResponse(response);
     if (!response.ok) throw new Error(data?.message || `Login failed (HTTP ${response.status}).`);
     if (!validUser(data?.user)) throw new Error('Login service returned an invalid response.');
