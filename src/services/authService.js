@@ -148,8 +148,8 @@ export const authService = {
       credentials: 'include'
     });
     if (!response.ok) return [];
-    const data = await response.json();
-    return data.institutions || [];
+    const data = await readJsonResponse(response);
+    return Array.isArray(data?.institutions) ? data.institutions : [];
   }
 };
 
