@@ -21,3 +21,19 @@ test('local learning data recovers from invalid stored shapes', () => {
     assert.equal(store.size, 0);
   } finally { globalThis.localStorage = previous; }
 });
+
+test('local storage rejects unknown careers and normalizes duplicate skills', () => {
+  const previous = globalThis.localStorage;
+  const store = new Map();
+  globalThis.localStorage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
+  try {
+    assert.equal(storageService.saveTargetCareer('unknown'), false);
+    assert.equal(storageService.getTargetCareer(), 'frontend-developer');
+    assert.equal(storageService.saveUserSkills([{id:'javascript',level:'beginner'}, {id:'javascript',level:'advanced'}]), true);
+    assert.deepEqual(storageService.getUserSkills(), [{id:'javascript',level:'advanced'}]);
+    assert.equal(storageService.saveUserSkills([{id:'unknown',level:'advanced'}]), false);
+    storageService.saveRoadmapProgress(['a', 'a', ' ', null]);
+    assert.deepEqual(storageService.getRoadmapProgress(), ['a']);
+    assert.deepEqual(storageService.toggleRoadmapItem(null), ['a']);
+  } finally { globalThis.localStorage = previous; }
+});
