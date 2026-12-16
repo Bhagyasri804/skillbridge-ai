@@ -20,3 +20,18 @@ test('API client handles cancellation, response formats and error correlation', 
     await assert.rejects(apiRequest('/api/test'), /status 502/);
   } finally { globalThis.fetch = original; }
 });
+
+test('API errors preserve retry details and distinguish network failures', async () => {
+  const previous = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response('{"message":"Slow down"}', { status: 429, headers: {'Content-Type':'application/json','Retry-After':'30','X-Request-Id':'r2'} });
+    await assert.rejects(apiRequest('/api/test'), e => e.name === 'ApiError' && e.retryAfter === 30 && e.requestId === 'r2');
+    globalThis.fetch = async () => { throw new TypeError('offline'); };
+    await assert.rejects(apiRequest('/api/test'), e => e.status === null && e.cause instanceof TypeError);
+    const abort = new DOMException('Aborted','AbortError');
+    globalThis.fetch = async () => { throw abort; };
+    await assert.rejects(apiRequest('/api/test'), e => e === abort);
+    globalThis.fetch = async () => new Response(null, {status: 200});
+    assert.equal(await apiRequest('/api/test', {method:'HEAD'}), null);
+  } finally { globalThis.fetch = previous; }
+});
