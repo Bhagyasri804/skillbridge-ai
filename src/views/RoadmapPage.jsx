@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LEARNING_ROADMAPS } from '../data/roadmapsData';
 import { CAREER_ROLES } from '../data/careersData';
+import { roadmapMetrics } from '../services/roadmapMetrics.js';
 import ProgressBar from '../components/ProgressBar';
 import {
   CheckSquare,
@@ -34,15 +35,9 @@ export default function RoadmapPage({
   const careerInfo = CAREER_ROLES.find(c => c.id === selectedCareerId) || CAREER_ROLES[0];
 
   // Calculate items and completed count
-  const allItems = roadmap.phases.flatMap(p => p.items);
-  const totalCount = allItems.length;
-  const completedCount = allItems.filter(item => roadmapProgress.includes(item.id)).length;
+  const { totalCount, completedCount, completionPct: overallPct, completedPhaseCount, phases } = roadmapMetrics(roadmap.careerId, roadmapProgress);
   const remainingCount = totalCount - completedCount;
-  const overallPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-  const totalPhaseCount = roadmap.phases.length;
-  const completedPhaseCount = roadmap.phases.filter(
-    phase => phase.items.length > 0 && phase.items.every(item => roadmapProgress.includes(item.id))
-  ).length;
+  const totalPhaseCount = phases.length;
   const remainingPhaseCount = totalPhaseCount - completedPhaseCount;
   const milestoneMessage =
     overallPct >= 100 ? 'Roadmap Completed! Outstanding work!' :
@@ -183,8 +178,8 @@ export default function RoadmapPage({
       </div>
         {roadmap.phases.map((phase, pIdx) => {
           const phaseItems = phase.items;
-          const phaseCompleted = phaseItems.filter(i => roadmapProgress.includes(i.id)).length;
-          const phasePct = Math.round((phaseCompleted / phaseItems.length) * 100);
+          const phaseCompleted = phases[pIdx].count;
+          const phasePct = phases[pIdx].percent;
 
           return (
             <div
