@@ -10,7 +10,11 @@ export function createAttemptWindow({ limit, windowMs, maxKeys = 10000, now = Da
     if (!entry) {
       if (entries.size >= maxKeys) {
         for (const [id, value] of entries) if (value.until <= time) entries.delete(id);
-        if (entries.size >= maxKeys) return { allowed: false, retryAfter: Math.ceil(windowMs / 1000) };
+        if (entries.size >= maxKeys) {
+          let earliest = Infinity;
+          for (const value of entries.values()) earliest = Math.min(earliest, value.until);
+          return { allowed: false, retryAfter: Math.max(1, Math.ceil((earliest - time) / 1000)) };
+        }
       }
       entry = { count: 0, until: time + windowMs };
       entries.set(key, entry);
