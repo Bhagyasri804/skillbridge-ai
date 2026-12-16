@@ -1,4 +1,7 @@
 export function createAttemptWindow({ limit, windowMs, maxKeys = 10000, now = Date.now }) {
+  if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(windowMs) || windowMs < 1 || !Number.isSafeInteger(maxKeys) || maxKeys < 1 || typeof now !== 'function') {
+    throw new RangeError('Invalid attempt window configuration');
+  }
   const entries = new Map();
   return function consume(key) {
     const time = now();
