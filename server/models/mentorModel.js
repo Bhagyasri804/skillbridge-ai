@@ -436,7 +436,7 @@ export const MentorModel = {
         ON msa.mentor_id = f.mentor_id AND msa.student_id = f.student_id
       LEFT JOIN student_profiles sp ON sp.user_id = s.id
       WHERE ${conditions.join(' AND ')}
-      ORDER BY f.updated_at DESC, f.created_at DESC
+      ORDER BY f.updated_at DESC, f.created_at DESC, f.id ASC
     `).all(...params).map((row) => ({
       ...row,
       targetCareerTitle: CAREER_MAP.get(row.target_career_id)?.title || row.target_career_id || 'Frontend Developer'
