@@ -39,7 +39,10 @@ export async function apiRequest(url, options = {}) {
     throw new ApiError('Unable to reach the server. Check your connection and try again.', null, error);
   }
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
-  if (response.status === 204 || response.status === 205) return null;
+  if (response.status === 204 || response.status === 205 || method.toUpperCase() === 'HEAD') {
+    if (!response.ok) throw new ApiError(`Request failed with status ${response.status}`, response);
+    return null;
+  }
 
   if (contentType.includes('application/json') || contentType.includes('+json')) {
     let data;
