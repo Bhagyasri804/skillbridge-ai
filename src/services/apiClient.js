@@ -3,6 +3,17 @@
  * Always sends credentials ('include') for HTTP-only JWT cookie authentication.
  */
 
+export class ApiError extends Error {
+  constructor(message, response = null, cause = undefined) {
+    super(message, { cause });
+    this.name = 'ApiError';
+    this.status = response?.status ?? null;
+    this.requestId = response?.headers.get('x-request-id') ?? null;
+    const retry = response?.headers.get('retry-after');
+    this.retryAfter = retry && /^\d+$/.test(retry) ? Number(retry) : null;
+  }
+}
+
 export async function apiRequest(url, options = {}) {
   const { method = 'GET', body, headers = {}, signal } = options;
 
@@ -27,25 +38,17 @@ export async function apiRequest(url, options = {}) {
   if (contentType.includes('application/json') || contentType.includes('+json')) {
     let data;
     try { data = await response.json(); } catch {
-      const err = new Error('Server returned invalid JSON.');
-      err.status = response.status;
-      throw err;
+      throw new ApiError('Server returned invalid JSON.', response);
     }
     if (!response.ok) {
-      const err = new Error(data?.message || `Request failed with status ${response.status}`);
-      err.status = response.status;
-      err.requestId = response.headers.get('x-request-id');
-      throw err;
+      throw new ApiError(typeof data?.message === 'string' && data.message ? data.message : `Request failed with status ${response.status}`, response);
     }
     return data;
   }
 
   const text = await response.text();
   if (!response.ok) {
-    const err = new Error(`Request failed with status ${response.status}`);
-    err.status = response.status;
-    err.requestId = response.headers.get('x-request-id');
-    throw err;
+    throw new ApiError(`Request failed with status ${response.status}`, response);
   }
   return text;
 }
