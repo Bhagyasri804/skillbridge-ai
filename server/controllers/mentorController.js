@@ -1,10 +1,10 @@
-import { feedbackFilterError } from '../utils/mentorFeedback.js';
+import { feedbackFilterError, FEEDBACK_STATUSES, FEEDBACK_CATEGORIES } from '../utils/mentorFeedback.js';
 import MentorModel from '../models/mentorModel.js';
 import { boundedText, optionalScore } from '../utils/workflowValidation.js';
 import ActivityModel from '../models/activityModel.js';
 
-const VALID_CATEGORIES = new Set(['GENERAL', 'SKILL_GAP', 'ROADMAP', 'ASSESSMENT']);
-const VALID_REVIEW_STATUS = new Set(['PENDING', 'REVIEWED', 'NEEDS_REVISION']);
+const VALID_CATEGORIES = new Set(FEEDBACK_CATEGORIES);
+const VALID_REVIEW_STATUS = new Set(FEEDBACK_STATUSES);
 
 export const MentorController = {
   getOverview(req, res) {
