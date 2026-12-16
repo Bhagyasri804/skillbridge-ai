@@ -12,7 +12,7 @@ export function validateRegister(req, res, next) {
     });
   }
 
-  if (!email || typeof email !== 'string' || email.trim().length > 254 || !EMAIL_REGEX.test(email.trim())) {
+  if (!validateEmailFormat(email)) {
     return res.status(400).json({
       success: false,
       message: 'Please provide a valid email address.'
@@ -47,7 +47,7 @@ export function validateRegister(req, res, next) {
 export function validateLogin(req, res, next) {
   const { email, password } = req.body || {};
 
-  if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+  if (!validateEmailFormat(email)) {
     return res.status(400).json({
       success: false,
       message: 'Please provide a valid email address.'
