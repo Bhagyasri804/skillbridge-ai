@@ -1,4 +1,4 @@
-import { calculateRecommendations, analyzeSkillGap } from './recommendationEngine';
+import { analyzeSkillGap } from './recommendationEngine.js';
 
 /**
  * Service to generate AI Career Insights.
@@ -13,10 +13,6 @@ export const aiService = {
    * @returns {Promise<Object>} Structured AI recommendation insight
    */
   async generateCareerAdvice(userSkills, targetCareerId, apiKey = null) {
-    // Simulate brief network latency for realistic feel
-    await new Promise(resolve => setTimeout(resolve, 600));
-
-    const recommendations = calculateRecommendations(userSkills);
     const gapAnalysis = analyzeSkillGap(targetCareerId, userSkills);
     const target = gapAnalysis.career;
 
@@ -25,9 +21,9 @@ export const aiService = {
 
     // Realistic, intelligent dynamic mock synthesis
     const mockInsight = {
-      model: 'SkillBridge-Reasoning-v1 (Ready for Gemini/OpenAI API)',
-      timestamp: new Date().toLocaleTimeString(),
-      summary: `Based on your technical footprint in [${skillNames || 'None yet'}], you have a solid trajectory toward ${target.title}. You currently meet ${target.matchPercentage}% of industry requirements for entry-level positions.`,
+      model: 'SkillBridge local skill analysis',
+      timestamp: new Date().toISOString(),
+      summary: `Based on your technical footprint in [${skillNames || 'None yet'}], you have a solid trajectory toward ${target.title}. Your current catalog-based skill match is ${target.matchPercentage}%; this is not a hiring probability.`,
       strengths: userSkills.length > 0
         ? `Strong foundational grasp in ${userSkills.slice(0, 3).map(s => s.id).join(', ')}, demonstrating modern developer aptitude.`
         : 'Starting fresh gives you the agility to pick high-demand modern stacks without legacy tech debt.',
@@ -35,9 +31,9 @@ export const aiService = {
         ? `Focus your upcoming 30 days on mastering: ${missingNames}.`
         : 'You possess all primary required skills! Shift your efforts to deploying complex full-stack portfolio apps.',
       actionPlan: [
-        `Complete the ${target.title} roadmap Phase 1 & 2 milestone projects.`,
-        `Practice relational queries and data structure problem solving twice a week.`,
-        `Package 2 repositories with production-grade READMEs and live deployment URLs.`
+        ...gapAnalysis.skillsToLearn.slice(0, 3).map(skill => `Practice ${skill.name || skill.id} through a small ${target.title} project.`),
+        `Review the ${target.title} roadmap and record completed milestones.`,
+        `Reassess your skills after completing a portfolio project.`
       ],
       aiConfidence: target.matchPercentage >= 70 ? 'High' : target.matchPercentage >= 40 ? 'Moderate' : 'Developing'
     };
