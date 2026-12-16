@@ -185,7 +185,7 @@ export const AdminModel = {
       LEFT JOIN institutions i ON i.id = u.institution_id
       LEFT JOIN departments d ON d.id = u.department_id
       ${whereClause}
-      ORDER BY ${safeSortCol} ${safeOrder}
+      ORDER BY ${safeSortCol} ${safeOrder}, u.id ASC
     `).all(...params);
 
     return rows.map((r) => ({ ...r, is_active: Boolean(r.is_active) }));
