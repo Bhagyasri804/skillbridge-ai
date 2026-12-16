@@ -12,6 +12,7 @@ import recruiterRoutes from './routes/recruiterRoutes.js';
 import placementRoutes from './routes/placementRoutes.js';
 import { runMigrations } from './db/migrate.js';
 import { securityHeaders, enforceMutationOrigin, requestIdentity } from './middleware/requestProtection.js';
+import { requireObjectBody } from './middleware/requestBody.js';
 import { getJwtSecret } from './utils/authConfig.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -44,6 +45,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: true, limit: '100kb', parameterLimit: 200 }));
   app.use(cookieParser());
+  app.use(requireObjectBody);
 
   // API Health Check
   app.get('/api/health', (req, res) => {
