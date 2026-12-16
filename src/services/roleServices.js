@@ -3,7 +3,7 @@ import { apiRequest } from './apiClient.js';
 import { querySuffix } from './queryParams.js';
 
 export const studentService = {
-  getDashboardData: () => apiRequest('/api/student/dashboard-data'),
+  getDashboardData: () => apiRequest('/api/student/dashboard-data', { timeoutMs: 20000 }),
   updateProfile: (payload) => apiRequest('/api/student/profile', { method: 'PUT', body: payload }),
   saveSkills: (skills) => apiRequest('/api/student/skills', { method: 'PUT', body: { skills } }),
   setTargetCareer: (careerId) => apiRequest('/api/student/target-career', { method: 'PUT', body: { careerId } }),
@@ -13,7 +13,7 @@ export const studentService = {
 };
 
 export const adminService = {
-  getOverview: () => apiRequest('/api/admin/overview'),
+  getOverview: () => apiRequest('/api/admin/overview', { timeoutMs: 20000 }),
 
   listUsers: (params = {}) => {
     const suffix = querySuffix(params);
@@ -42,7 +42,7 @@ export const adminService = {
 };
 
 export const mentorService = {
-  getOverview: () => apiRequest('/api/mentor/overview'),
+  getOverview: () => apiRequest('/api/mentor/overview', { timeoutMs: 20000 }),
   getStudentDetail: (studentId) => apiRequest(`/api/mentor/students/${encodeURIComponent(studentId)}`),
   listFeedback: (params = {}) => {
     const suffix = querySuffix(params);

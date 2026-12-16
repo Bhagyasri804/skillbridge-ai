@@ -58,7 +58,8 @@ async function performRequest(url, options) {
 
   if (contentType.includes('application/json') || contentType.includes('+json')) {
     let data;
-    try { data = await response.json(); } catch {
+    try { data = await response.json(); } catch (error) {
+      if (signal?.aborted || error?.name === 'AbortError') throw error;
       throw new ApiError('Server returned invalid JSON.', response);
     }
     if (!response.ok) {
