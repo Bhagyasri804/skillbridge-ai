@@ -307,11 +307,11 @@ export const AdminModel = {
   },
 
   assignMentor({ mentorId, studentId, assignedBy, notes = '' }) {
-    const mentor = db.prepare("SELECT id, role, is_active FROM users WHERE id = ? AND role = 'MENTOR'").get(mentorId);
+    const mentor = db.prepare("SELECT id, role, is_active FROM users WHERE id = ? AND role = 'MENTOR' AND is_active = 1").get(mentorId);
     if (!mentor) {
       throw new Error('Selected mentor user not found or does not have MENTOR role.');
     }
-    const student = db.prepare("SELECT id, role FROM users WHERE id = ? AND role = 'STUDENT'").get(studentId);
+    const student = db.prepare("SELECT id, role FROM users WHERE id = ? AND role = 'STUDENT' AND is_active = 1").get(studentId);
     if (!student) {
       throw new Error('Selected student user not found or does not have STUDENT role.');
     }
