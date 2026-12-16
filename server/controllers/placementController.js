@@ -1,4 +1,5 @@
 import PlacementModel from '../models/placementModel.js';
+import { placementRecordError, normalizedScore, placementFilterError } from '../utils/placementValidation.js';
 import ActivityModel from '../models/activityModel.js';
 
 const VALID_PREP_STATUS = new Set([
@@ -25,6 +26,8 @@ export const PlacementController = {
   getOverview(req, res) {
     try {
       const { departmentId = 'ALL', status = 'ALL', search = '', readinessRange = 'ALL', trainingRequired = 'ALL' } = req.query;
+      const error = placementFilterError({ departmentId, status, search, readinessRange, trainingRequired });
+      if (error) return res.status(400).json({ success: false, message: error });
       const overview = PlacementModel.getOverview(req.user, { departmentId, status, search, readinessRange, trainingRequired });
       return res.status(200).json({ success: true, ...overview });
     } catch (error) {
@@ -72,13 +75,15 @@ export const PlacementController = {
         return res.status(400).json({ success: false, message: 'Invalid preparation status.' });
       }
 
+      const error = placementRecordError({ trainingRequired, aptitudeScore, mockInterviewScore, remarks });
+      if (error) return res.status(400).json({ success: false, message: error });
       const result = PlacementModel.updateStudentPlacement({
         officerUser: req.user,
         studentId,
         preparationStatus,
         trainingRequired: Boolean(trainingRequired),
-        aptitudeScore,
-        mockInterviewScore,
+        aptitudeScore: normalizedScore(aptitudeScore),
+        mockInterviewScore: normalizedScore(mockInterviewScore),
         remarks
       });
 
@@ -119,6 +124,8 @@ export const PlacementController = {
   exportReport(req, res) {
     try {
       const { departmentId = 'ALL', status = 'ALL', search = '', readinessRange = 'ALL', trainingRequired = 'ALL' } = req.query;
+      const error = placementFilterError({ departmentId, status, search, readinessRange, trainingRequired });
+      if (error) return res.status(400).json({ success: false, message: error });
       const overview = PlacementModel.getOverview(req.user, { departmentId, status, search, readinessRange, trainingRequired });
 
       if (!overview.hasInstitution) {
