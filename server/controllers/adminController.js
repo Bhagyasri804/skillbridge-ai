@@ -1,4 +1,5 @@
 
+import { assignmentError } from '../utils/assignmentValidation.js';
 import { boundedText } from '../utils/workflowValidation.js';
 import { adminQueryError } from '../utils/adminQuery.js';
 import bcrypt from 'bcryptjs';
@@ -244,9 +245,8 @@ export const AdminController = {
   createAssignment(req, res) {
     try {
       const { mentorId, studentId, notes } = req.body;
-      if (!mentorId || !studentId) {
-        return res.status(400).json({ success: false, message: 'mentorId and studentId are required.' });
-      }
+      const error = assignmentError({ mentorId, studentId, notes });
+      if (error) return res.status(400).json({ success: false, message: error });
 
       const assignment = AdminModel.assignMentor({
         mentorId,

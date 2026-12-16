@@ -79,7 +79,7 @@ export const MentorModel = {
       SELECT msa.id
       FROM mentor_student_assignments msa
       JOIN users u ON u.id = msa.student_id
-      WHERE msa.mentor_id = ? AND msa.student_id = ? AND msa.status = 'ACTIVE' AND u.role = 'STUDENT'
+      WHERE msa.mentor_id = ? AND msa.student_id = ? AND msa.status = 'ACTIVE' AND u.role = 'STUDENT' AND u.is_active = 1
       LIMIT 1
     `).get(mentorId, studentId);
     return Boolean(row);
@@ -99,7 +99,7 @@ export const MentorModel = {
       LEFT JOIN institutions i ON i.id = u.institution_id
       LEFT JOIN departments d ON d.id = u.department_id
       LEFT JOIN student_profiles sp ON sp.user_id = u.id
-      WHERE msa.mentor_id = ? AND msa.status = 'ACTIVE' AND u.role = 'STUDENT'
+      WHERE msa.mentor_id = ? AND msa.status = 'ACTIVE' AND u.role = 'STUDENT' AND u.is_active = 1
       ORDER BY u.name ASC
     `).all(mentorId);
 
@@ -323,7 +323,7 @@ export const MentorModel = {
       LEFT JOIN institutions i ON i.id = u.institution_id
       LEFT JOIN departments d ON d.id = u.department_id
       LEFT JOIN student_profiles sp ON sp.user_id = u.id
-      WHERE u.id = ? AND u.role = 'STUDENT'
+      WHERE u.id = ? AND u.role = 'STUDENT' AND u.is_active = 1
     `).get(studentId);
 
     if (!student) return null;
@@ -409,7 +409,7 @@ export const MentorModel = {
   },
 
   listFeedbackHistory(mentorId, { studentId = 'ALL', reviewStatus = 'ALL' } = {}) {
-    const conditions = ['f.mentor_id = ?', "msa.status = 'ACTIVE'", "s.role = 'STUDENT'"];
+    const conditions = ['f.mentor_id = ?', "msa.status = 'ACTIVE'", "s.role = 'STUDENT'", "s.is_active = 1"];
     const params = [mentorId];
 
     if (studentId && studentId !== 'ALL') {
