@@ -68,7 +68,8 @@ export const storageService = {
   // Target Career
   getTargetCareer() {
     try {
-      return localStorage.getItem(STORAGE_KEYS.TARGET_CAREER) || 'frontend-developer';
+      const career = localStorage.getItem(STORAGE_KEYS.TARGET_CAREER);
+      return careerIds.has(career) ? career : 'frontend-developer';
     } catch (e) {
       return 'frontend-developer';
     }
@@ -76,7 +77,9 @@ export const storageService = {
 
   saveTargetCareer(careerId) {
     try {
+      if (!careerIds.has(careerId)) return false;
       localStorage.setItem(STORAGE_KEYS.TARGET_CAREER, careerId);
+      return true;
     } catch (e) {
       console.error('Failed to save target career to LocalStorage', e);
     }
