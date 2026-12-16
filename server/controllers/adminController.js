@@ -1,4 +1,5 @@
 
+import { organizationError } from '../utils/organizationValidation.js';
 import { assignmentError } from '../utils/assignmentValidation.js';
 import { boundedText } from '../utils/workflowValidation.js';
 import { adminQueryError } from '../utils/adminQuery.js';
@@ -299,9 +300,8 @@ export const AdminController = {
   createInstitution(req, res) {
     try {
       const { name, code, location } = req.body;
-      if (!boundedText(name, 2, 120)) {
-        return res.status(400).json({ success: false, message: 'Institution name is required.' });
-      }
+      const error = organizationError({ name, code, location });
+      if (error) return res.status(400).json({ success: false, message: error });
       const institution = AdminModel.createInstitution({ name, code, location });
       return res.status(201).json({ success: true, institution });
     } catch (error) {
@@ -316,9 +316,8 @@ export const AdminController = {
     try {
       const { id } = req.params;
       const { name, code } = req.body;
-      if (!boundedText(name, 2, 120)) {
-        return res.status(400).json({ success: false, message: 'Department name is required.' });
-      }
+      const error = organizationError({ name, code });
+      if (error) return res.status(400).json({ success: false, message: error });
       const department = AdminModel.createDepartment({ institutionId: id, name, code });
       return res.status(201).json({ success: true, department });
     } catch (error) {
