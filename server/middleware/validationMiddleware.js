@@ -65,5 +65,5 @@ export function validateRoleValue(role) {
 }
 
 export function validateEmailFormat(email) {
-  return typeof email === 'string' && EMAIL_REGEX.test(email.trim());
+  return typeof email === 'string' && email.trim().length <= 254 && EMAIL_REGEX.test(email.trim());
 }
