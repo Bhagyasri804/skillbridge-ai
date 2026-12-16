@@ -1,3 +1,4 @@
+import { optionalText } from '../utils/organizationValidation.js';
 import { safeSortColumn, literalSearchPattern } from '../utils/adminQuery.js';
 
 import crypto from 'crypto';
@@ -366,7 +367,7 @@ export const AdminModel = {
     db.prepare(`
       INSERT INTO institutions (id, name, code, location, created_at)
       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-    `).run(id, name.trim(), code ? code.trim().toUpperCase() : null, location ? location.trim() : null);
+    `).run(id, name.trim(), optionalText(code)?.toUpperCase() ?? null, optionalText(location));
     return db.prepare('SELECT * FROM institutions WHERE id = ?').get(id);
   },
 
@@ -379,7 +380,7 @@ export const AdminModel = {
     db.prepare(`
       INSERT INTO departments (id, institution_id, name, code, created_at)
       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-    `).run(id, institutionId, name.trim(), code ? code.trim().toUpperCase() : null);
+    `).run(id, institutionId, name.trim(), optionalText(code)?.toUpperCase() ?? null);
     return db.prepare('SELECT * FROM departments WHERE id = ?').get(id);
   },
 
