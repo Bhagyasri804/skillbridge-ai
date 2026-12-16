@@ -3,7 +3,7 @@ import { VALID_ROLES } from '../utils/authConfig.js';
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 export function validateRegister(req, res, next) {
-  const { name, email, password, confirmPassword } = req.body || {};
+  const { name, email, password, confirmPassword, inviteToken } = req.body || {};
 
   if (!name || typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120) {
     return res.status(400).json({
@@ -28,6 +28,10 @@ export function validateRegister(req, res, next) {
 
   if (Buffer.byteLength(password, 'utf8') > 72) {
     return res.status(400).json({ success: false, message: 'Password must not exceed 72 UTF-8 bytes.' });
+  }
+
+  if (inviteToken != null && inviteToken !== '' && (typeof inviteToken !== 'string' || !/^[a-f0-9]{48}$/i.test(inviteToken.trim()))) {
+    return res.status(400).json({ success: false, message: 'Invalid invitation token format.' });
   }
 
   if (confirmPassword !== undefined && password !== confirmPassword) {
