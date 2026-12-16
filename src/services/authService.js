@@ -6,6 +6,12 @@
 
 const API_BASE = '/api/auth';
 
+function validUser(user) {
+  return user !== null && typeof user === 'object' && !Array.isArray(user) &&
+    (typeof user.id === 'string' && user.id.length > 0 || Number.isSafeInteger(user.id)) &&
+    typeof user.role === 'string' && user.role.length > 0;
+}
+
 async function readJsonResponse(response) {
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   if (!contentType.includes('application/json') && !contentType.includes('+json')) {
@@ -53,7 +59,7 @@ export const authService = {
       );
     }
 
-    if (!data || typeof data !== 'object' || !data.user) {
+    if (!validUser(data?.user)) {
       throw new Error('Registration service returned an invalid response. Please try again later.');
     }
 
@@ -69,7 +75,8 @@ export const authService = {
       payload.role = role;
     }
 
-    const response = await fetch(`${API_BASE}/login`, {
+    let response;
+    try { response = await fetch(`${API_BASE}/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -78,9 +85,12 @@ export const authService = {
       body: JSON.stringify(payload),
     });
 
+    } catch (error) {
+      throw new Error('Unable to connect to the login service.', { cause: error });
+    }
     const data = await readJsonResponse(response);
     if (!response.ok) throw new Error(data?.message || `Login failed (HTTP ${response.status}).`);
-    if (!data?.user) throw new Error('Login service returned an invalid response.');
+    if (!validUser(data?.user)) throw new Error('Login service returned an invalid response.');
     return data;
   },
 
@@ -125,7 +135,7 @@ export const authService = {
     }
 
     const data = await readJsonResponse(response);
-    if (!data?.user) throw new Error('Session service returned an invalid response.');
+    if (!validUser(data?.user)) throw new Error('Session service returned an invalid response.');
     return data.user;
   },
 
@@ -138,8 +148,8 @@ export const authService = {
       credentials: 'include'
     });
     if (!response.ok) return [];
-    const data = await response.json();
-    return data.institutions || [];
+    const data = await readJsonResponse(response);
+    return Array.isArray(data?.institutions) ? data.institutions : [];
   }
 };
 
