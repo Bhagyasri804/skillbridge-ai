@@ -10,17 +10,7 @@ const VALID_PREP_STATUS = new Set([
   'PLACED'
 ]);
 
-function escapeCsvCell(value) {
-  let str = value === null || value === undefined ? '' : String(value);
-  // Mitigate CSV formula injection in spreadsheet tools
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = `'${str}`;
-  }
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
+import { escapeCsvCell } from '../utils/csvExport.js';
 
 export const PlacementController = {
   getOverview(req, res) {
@@ -182,6 +172,7 @@ export const PlacementController = {
       const csvContent = lines.join('\r\n');
       const safeInstCode = (overview.institution.code || 'institution').replace(/[^a-zA-Z0-9_-]/g, '_');
 
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader(
         'Content-Disposition',
