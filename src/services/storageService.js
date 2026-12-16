@@ -33,6 +33,10 @@ function validSkills(value) {
   return Array.isArray(value) && value.every(skill => skill && skillIds.has(skill.id) && ['beginner', 'intermediate', 'advanced'].includes(skill.level));
 }
 
+function normalizeProgress(value) {
+  return [...new Set(value.filter(id => typeof id === 'string' && id.trim().length > 0 && id.length <= 128))];
+}
+
 function starterSkills() {
   return DEFAULT_INITIAL_SKILLS.map(skill => ({ ...skill }));
 }
@@ -91,7 +95,7 @@ export const storageService = {
       const data = localStorage.getItem(STORAGE_KEYS.ROADMAP_PROGRESS);
       if (!data) return ['fe-html-semantics'];
       const parsed = JSON.parse(data);
-      return Array.isArray(parsed) ? [...new Set(parsed.filter(id => typeof id === 'string' && id.length > 0))] : ['fe-html-semantics'];
+      return Array.isArray(parsed) ? normalizeProgress(parsed) : ['fe-html-semantics'];
     } catch (e) {
       return ['fe-html-semantics'];
     }
@@ -99,7 +103,9 @@ export const storageService = {
 
   saveRoadmapProgress(completedItemIds) {
     try {
-      localStorage.setItem(STORAGE_KEYS.ROADMAP_PROGRESS, JSON.stringify(completedItemIds));
+      if (!Array.isArray(completedItemIds)) return false;
+      localStorage.setItem(STORAGE_KEYS.ROADMAP_PROGRESS, JSON.stringify(normalizeProgress(completedItemIds)));
+      return true;
     } catch (e) {
       console.error('Failed to save roadmap progress to LocalStorage', e);
     }
@@ -107,6 +113,7 @@ export const storageService = {
 
   toggleRoadmapItem(itemId) {
     const current = this.getRoadmapProgress();
+    if (normalizeProgress([itemId]).length === 0) return current;
     const updated = current.includes(itemId)
       ? current.filter(id => id !== itemId)
       : [...current, itemId];
