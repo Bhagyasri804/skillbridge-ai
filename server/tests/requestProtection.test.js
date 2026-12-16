@@ -8,6 +8,8 @@ test('security and correlation headers are returned', () => {
   securityHeaders(req, res, () => calls++);
   requestIdentity(req, res, () => calls++);
   assert.equal(headers['X-Frame-Options'], 'DENY');
+  assert.equal(headers['Cache-Control'], 'no-store');
+  assert.match(headers['Permissions-Policy'], /camera=\(\)/);
   assert.equal(headers['X-Request-Id'], req.requestId);
   assert.equal(calls, 2);
 });
