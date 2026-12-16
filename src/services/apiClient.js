@@ -31,7 +31,13 @@ export async function apiRequest(url, options = {}) {
     config.body = typeof body === 'string' ? body : JSON.stringify(body);
   }
 
-  const response = await fetch(url, config);
+  let response;
+  try {
+    response = await fetch(url, config);
+  } catch (error) {
+    if (signal?.aborted || error?.name === 'AbortError') throw error;
+    throw new ApiError('Unable to reach the server. Check your connection and try again.', null, error);
+  }
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   if (response.status === 204 || response.status === 205) return null;
 
