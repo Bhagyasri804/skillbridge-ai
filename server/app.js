@@ -42,7 +42,7 @@ export function createApp() {
 
   app.use(enforceMutationOrigin(CLIENT_URL));
   app.use(express.json({ limit: '100kb' }));
-  app.use(express.urlencoded({ extended: true }));
+  app.use(express.urlencoded({ extended: true, limit: '100kb', parameterLimit: 200 }));
   app.use(cookieParser());
 
   // API Health Check
@@ -68,7 +68,8 @@ export function createApp() {
     if (req.path.startsWith('/api')) {
       return res.status(404).json({
         success: false,
-        message: `API endpoint ${req.method} ${req.originalUrl} not found.`
+        message: 'API endpoint not found.',
+        requestId: req.requestId
       });
     }
     next();
