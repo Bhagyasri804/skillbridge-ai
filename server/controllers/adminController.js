@@ -1,5 +1,6 @@
 
 import { boundedText } from '../utils/workflowValidation.js';
+import { adminQueryError } from '../utils/adminQuery.js';
 import bcrypt from 'bcryptjs';
 import AdminModel from '../models/adminModel.js';
 import UserModel from '../models/userModel.js';
@@ -20,6 +21,8 @@ export const AdminController = {
 
   listUsers(req, res) {
     try {
+      const error = adminQueryError(req.query);
+      if (error) return res.status(400).json({ success: false, message: error });
       const { search, role, status, sortBy, sortOrder } = req.query;
       const users = AdminModel.listUsers({ search, role, status, sortBy, sortOrder });
       return res.status(200).json({ success: true, users });
@@ -32,6 +35,8 @@ export const AdminController = {
   // GET /api/admin/users/paginated
   listUsersPaginated(req, res) {
     try {
+      const error = adminQueryError(req.query);
+      if (error) return res.status(400).json({ success: false, message: error });
       const {
         search,
         role,
