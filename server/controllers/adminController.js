@@ -316,9 +316,8 @@ export const AdminController = {
     try {
       const { id } = req.params;
       const { name, code } = req.body;
-      if (!boundedText(name, 2, 120)) {
-        return res.status(400).json({ success: false, message: 'Department name is required.' });
-      }
+      const error = organizationError({ name, code });
+      if (error) return res.status(400).json({ success: false, message: error });
       const department = AdminModel.createDepartment({ institutionId: id, name, code });
       return res.status(201).json({ success: true, department });
     } catch (error) {
