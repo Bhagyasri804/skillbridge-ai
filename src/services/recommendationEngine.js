@@ -167,6 +167,7 @@ export function analyzeSkillGap(careerId, userSkills = []) {
  * based on highest matched career, skill diversity, and roadmap progress.
  */
 export function calculateJobReadinessScore(userSkills = [], completedRoadmapCount = 0) {
+  userSkills = normalizeSkillRecords(userSkills);
   if (userSkills.length === 0) return 10;
 
   const recommendations = calculateRecommendations(userSkills);

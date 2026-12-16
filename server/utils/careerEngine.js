@@ -192,6 +192,7 @@ export function analyzeSkillGap(careerId, userSkills = []) {
 }
 
 export function calculateJobReadinessScore(userSkills = [], completedRoadmapCount = 0) {
+  userSkills = normalizeSkillRecords(userSkills);
   if (userSkills.length === 0) return 10;
 
   const recommendations = calculateRecommendations(userSkills);
@@ -207,7 +208,8 @@ export function calculateJobReadinessScore(userSkills = [], completedRoadmapCoun
 
 export function calculateSkillFilterMatch(userSkills = [], requiredFilterSkills = []) {
   if (!requiredFilterSkills || requiredFilterSkills.length === 0) return null;
-  const skillMap = new Map(userSkills.map((s) => [s.id || s.skill_id, s.level || 'intermediate']));
+  requiredFilterSkills = [...new Set(requiredFilterSkills)];
+  const skillMap = new Map(normalizeSkillRecords(userSkills).map(s => [s.id, s.level]));
   let score = 0;
   requiredFilterSkills.forEach((reqId) => {
     if (skillMap.has(reqId)) {
