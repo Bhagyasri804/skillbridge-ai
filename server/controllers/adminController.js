@@ -1,4 +1,6 @@
 
+import { boundedText } from '../utils/workflowValidation.js';
+import { adminQueryError } from '../utils/adminQuery.js';
 import bcrypt from 'bcryptjs';
 import AdminModel from '../models/adminModel.js';
 import UserModel from '../models/userModel.js';
@@ -19,6 +21,8 @@ export const AdminController = {
 
   listUsers(req, res) {
     try {
+      const error = adminQueryError(req.query);
+      if (error) return res.status(400).json({ success: false, message: error });
       const { search, role, status, sortBy, sortOrder } = req.query;
       const users = AdminModel.listUsers({ search, role, status, sortBy, sortOrder });
       return res.status(200).json({ success: true, users });
@@ -31,6 +35,8 @@ export const AdminController = {
   // GET /api/admin/users/paginated
   listUsersPaginated(req, res) {
     try {
+      const error = adminQueryError(req.query);
+      if (error) return res.status(400).json({ success: false, message: error });
       const {
         search,
         role,
@@ -68,14 +74,14 @@ export const AdminController = {
     try {
       const { name, email, password, role, institutionId, departmentId } = req.body;
 
-      if (!name || typeof name !== 'string' || name.trim().length < 2) {
-        return res.status(400).json({ success: false, message: 'Name must be at least 2 characters.' });
+      if (!boundedText(name, 2, 120)) {
+        return res.status(400).json({ success: false, message: 'Name must contain 2 to 120 characters.' });
       }
       if (!validateEmailFormat(email)) {
         return res.status(400).json({ success: false, message: 'Please provide a valid email address.' });
       }
-      if (!password || typeof password !== 'string' || password.length < 6) {
-        return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+      if (!password || typeof password !== 'string' || password.length < 6 || Buffer.byteLength(password, 'utf8') > 72) {
+        return res.status(400).json({ success: false, message: 'Password must contain at least 6 characters and at most 72 UTF-8 bytes.' });
       }
       const targetRole = role || ROLES.STUDENT;
       if (!validateRoleValue(targetRole)) {
@@ -293,7 +299,7 @@ export const AdminController = {
   createInstitution(req, res) {
     try {
       const { name, code, location } = req.body;
-      if (!name || typeof name !== 'string' || name.trim().length < 2) {
+      if (!boundedText(name, 2, 120)) {
         return res.status(400).json({ success: false, message: 'Institution name is required.' });
       }
       const institution = AdminModel.createInstitution({ name, code, location });
@@ -310,7 +316,7 @@ export const AdminController = {
     try {
       const { id } = req.params;
       const { name, code } = req.body;
-      if (!name || typeof name !== 'string' || name.trim().length < 2) {
+      if (!boundedText(name, 2, 120)) {
         return res.status(400).json({ success: false, message: 'Department name is required.' });
       }
       const department = AdminModel.createDepartment({ institutionId: id, name, code });

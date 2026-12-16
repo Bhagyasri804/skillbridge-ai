@@ -1,3 +1,4 @@
+import { safeSortColumn } from '../utils/adminQuery.js';
 
 import crypto from 'crypto';
 import db from '../db/connection.js';
@@ -168,7 +169,7 @@ export const AdminModel = {
       created_at: 'u.created_at',
       last_login_at: 'u.last_login_at'
     };
-    const safeSortCol = allowedSortCols[sortBy] || 'u.created_at';
+    const safeSortCol = safeSortColumn(allowedSortCols, sortBy, 'u.created_at');
     const safeOrder = String(sortOrder).toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -229,7 +230,7 @@ export const AdminModel = {
       last_login_at: 'u.last_login_at'
     };
 
-    const safeSortCol = allowedSortCols[sortBy] || 'u.created_at';
+    const safeSortCol = safeSortColumn(allowedSortCols, sortBy, 'u.created_at');
     const safeOrder = String(sortOrder).toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
 
     const parsedPage = Number.parseInt(page, 10);
