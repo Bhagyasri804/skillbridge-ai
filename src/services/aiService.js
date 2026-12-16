@@ -31,9 +31,9 @@ export const aiService = {
         ? `Focus your upcoming 30 days on mastering: ${missingNames}.`
         : 'You possess all primary required skills! Shift your efforts to deploying complex full-stack portfolio apps.',
       actionPlan: [
-        `Complete the ${target.title} roadmap Phase 1 & 2 milestone projects.`,
-        `Practice relational queries and data structure problem solving twice a week.`,
-        `Package 2 repositories with production-grade READMEs and live deployment URLs.`
+        ...gapAnalysis.skillsToLearn.slice(0, 3).map(skill => `Practice ${skill.name || skill.id} through a small ${target.title} project.`),
+        `Review the ${target.title} roadmap and record completed milestones.`,
+        `Reassess your skills after completing a portfolio project.`
       ],
       aiConfidence: target.matchPercentage >= 70 ? 'High' : target.matchPercentage >= 40 ? 'Moderate' : 'Developing'
     };
