@@ -1,3 +1,4 @@
+import { normalizeSkillRecords } from './skillRecords.js';
 import { CAREER_ROLES } from '../data/careersData.js';
 import { AVAILABLE_SKILLS } from '../data/skillsData.js';
 
@@ -14,7 +15,8 @@ const LEVEL_MULTIPLIERS = {
  */
 export function calculateRecommendations(userSkills = []) {
   const skillMap = new Map();
-  userSkills.forEach(s => skillMap.set(s.id, s.level || 'intermediate'));
+  userSkills = normalizeSkillRecords(userSkills);
+  userSkills.forEach(s => skillMap.set(s.id, s.level));
 
   return CAREER_ROLES.map(role => {
     // Required skills calculation

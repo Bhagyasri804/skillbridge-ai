@@ -1,3 +1,4 @@
+import { normalizeSkillRecords } from '../../src/services/skillRecords.js';
 /**
  * Career & Skill Calculation Engine (Server-side)
  * Mirrors the domain catalog and scoring algorithms used on the frontend
@@ -83,7 +84,8 @@ const LEVEL_MULTIPLIERS = {
 
 export function calculateRecommendations(userSkills = []) {
   const skillMap = new Map();
-  userSkills.forEach((s) => skillMap.set(s.id || s.skill_id, s.level || 'intermediate'));
+  userSkills = normalizeSkillRecords(userSkills);
+  userSkills.forEach(s => skillMap.set(s.id, s.level));
 
   return CAREERS_CATALOG.map((role) => {
     let requiredScore = 0;
