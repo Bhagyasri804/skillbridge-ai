@@ -20,6 +20,10 @@ export function adminQueryError(query) {
   return null;
 }
 
+export function literalSearchPattern(value) {
+  return `%${value.trim().toLowerCase().replace(/[!%_]/g, char => `!${char}`)}%`;
+}
+
 export function safeSortColumn(columns, key, fallback) {
   return Object.hasOwn(columns, key) ? columns[key] : fallback;
 }
