@@ -1,3 +1,9 @@
+import { CAREER_ROLES } from '../data/careersData.js';
+import { AVAILABLE_SKILLS } from '../data/skillsData.js';
+
+const careerIds = new Set(CAREER_ROLES.map(role => role.id));
+const skillIds = new Set(AVAILABLE_SKILLS.map(skill => skill.id));
+
 const STORAGE_KEYS = {
   USER_SKILLS: 'skillbridge_user_skills',
   TARGET_CAREER: 'skillbridge_target_career',
@@ -24,7 +30,7 @@ const DEFAULT_INITIAL_SKILLS = [
 ];
 
 function validSkills(value) {
-  return Array.isArray(value) && value.every(skill => skill && typeof skill.id === 'string' && ['beginner', 'intermediate', 'advanced'].includes(skill.level));
+  return Array.isArray(value) && value.every(skill => skill && skillIds.has(skill.id) && ['beginner', 'intermediate', 'advanced'].includes(skill.level));
 }
 
 function starterSkills() {
@@ -42,7 +48,7 @@ export const storageService = {
         return starterSkills();
       }
       const parsed = JSON.parse(data);
-      return validSkills(parsed) ? parsed : starterSkills();
+      return validSkills(parsed) ? [...new Map(parsed.map(skill => [skill.id, { id: skill.id, level: skill.level }])).values()] : starterSkills();
     } catch (e) {
       console.error('Failed to load user skills from LocalStorage', e);
       return starterSkills();
@@ -51,7 +57,9 @@ export const storageService = {
 
   saveUserSkills(skills) {
     try {
-      localStorage.setItem(STORAGE_KEYS.USER_SKILLS, JSON.stringify(skills));
+      if (!validSkills(skills)) return false;
+      localStorage.setItem(STORAGE_KEYS.USER_SKILLS, JSON.stringify([...new Map(skills.map(skill => [skill.id, { id: skill.id, level: skill.level }])).values()]));
+      return true;
     } catch (e) {
       console.error('Failed to save user skills to LocalStorage', e);
     }
