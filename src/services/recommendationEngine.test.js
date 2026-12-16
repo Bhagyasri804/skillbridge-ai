@@ -15,3 +15,14 @@ for (const engine of [browser, server]) {
     assert.equal(engine.calculateJobReadinessScore([...skills, ...skills], -5), engine.calculateJobReadinessScore(skills, 0));
   });
 }
+
+test('invalid skill records cannot inflate either scoring engine', () => {
+  const valid = [{id:'java',level:'advanced'}];
+  const noisy = [...valid, null, {id:'unknown',level:'advanced'}, {id:'sql',level:'constructor'}];
+  for (const engine of [browser, server]) {
+    assert.equal(engine.calculateJobReadinessScore(noisy), engine.calculateJobReadinessScore(valid));
+    assert.deepEqual(engine.calculateRecommendations(null).map(r => r.matchPercentage), [0,0,0,0,0,0]);
+    assert.equal(engine.calculateRecommendations([{skill_id:'java',level:'advanced'}])[0].matchPercentage, engine.calculateRecommendations(valid)[0].matchPercentage);
+  }
+  assert.equal(server.calculateSkillFilterMatch(valid, ['java','java','sql']), 50);
+});
