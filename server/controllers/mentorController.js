@@ -1,9 +1,10 @@
+import { feedbackFilterError, FEEDBACK_STATUSES, FEEDBACK_CATEGORIES } from '../utils/mentorFeedback.js';
 import MentorModel from '../models/mentorModel.js';
 import { boundedText, optionalScore } from '../utils/workflowValidation.js';
 import ActivityModel from '../models/activityModel.js';
 
-const VALID_CATEGORIES = new Set(['GENERAL', 'SKILL_GAP', 'ROADMAP', 'ASSESSMENT']);
-const VALID_REVIEW_STATUS = new Set(['PENDING', 'REVIEWED', 'NEEDS_REVISION']);
+const VALID_CATEGORIES = new Set(FEEDBACK_CATEGORIES);
+const VALID_REVIEW_STATUS = new Set(FEEDBACK_STATUSES);
 
 export const MentorController = {
   getOverview(req, res) {
@@ -38,8 +39,8 @@ export const MentorController = {
   listFeedback(req, res) {
     try {
       const { studentId = 'ALL', reviewStatus = 'ALL' } = req.query;
-      const safeStatus =
-        reviewStatus === 'ALL' || VALID_REVIEW_STATUS.has(reviewStatus) ? reviewStatus : 'ALL';
+      const error = feedbackFilterError({ studentId, reviewStatus });
+      if (error) return res.status(400).json({ success: false, message: error });
 
       if (studentId !== 'ALL' && !MentorModel.isStudentAssigned(req.user.id, studentId)) {
         return res.status(403).json({
@@ -50,7 +51,7 @@ export const MentorController = {
 
       const feedbackHistory = MentorModel.listFeedbackHistory(req.user.id, {
         studentId,
-        reviewStatus: safeStatus
+        reviewStatus
       });
 
       return res.status(200).json({ success: true, feedbackHistory });
